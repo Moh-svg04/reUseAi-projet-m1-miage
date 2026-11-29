@@ -25,6 +25,16 @@ site: dossier.pdf part-ia.svg
 	cp -R ../site/. ../build/site/
 	cp dossier.pdf part-ia.svg ../build/site/
 
-.PHONY: clean documentation site
+# guide de reprise du socle commun : make -C doc socle
+socle: socle/guide-socle.pdf
+
+socle/guide-socle.pdf: socle/guide-socle.md socle/socle.css socle/schema-bdd.svg style.css
+	cd socle && pandoc guide-socle.md -o guide-socle.pdf --standalone --css=../style.css --css=socle.css --no-highlight \
+	  --pdf-engine=weasyprint -V document-css=false -M lang=fr
+
+socle/schema-bdd.svg: socle/schema-bdd.dot
+	dot -Tsvg $< -o $@
+
+.PHONY: clean documentation site socle
 clean:
 	rm -f dossier.pdf part-ia.svg

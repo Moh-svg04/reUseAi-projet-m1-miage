@@ -7,6 +7,7 @@
   <title>Revive — Réemploi solidaire</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 </head>
 <body>
 <div class="app-shell">
@@ -20,6 +21,7 @@
       <button class="nav-item" data-vue="associations"><span>♡</span>Associations</button>
       <button class="nav-item" data-vue="flotte"><span>▰</span>Véhicules et équipes</button>
       <button class="nav-item" data-vue="tournees"><span>↝</span>Tournées</button>
+      <button class="nav-item" data-vue="carte"><span>◈</span>Carte</button>
       <div class="nav-caption nav-caption-bas">ALGORITHMES</div>
       <button class="nav-item" data-vue="features"><span>✳</span>Fonctionnalités <b>15</b></button>
     </nav>
@@ -36,6 +38,8 @@
     <footer class="page-footer">REVIVE · PROJET M1 MIAGE <span>Socle commun — les écrans des features se branchent dans front/features/</span></footer>
   </main>
 </div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script type="module" src="app.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

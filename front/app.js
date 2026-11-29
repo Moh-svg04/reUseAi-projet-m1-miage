@@ -7,7 +7,7 @@ import { ecranFeatures, ouvrirFeature } from './ecrans-features.js';
 const ECRANS = { ...ECRANS_SOCLE, features: ecranFeatures };
 const TITRES = {
   accueil: "Vue d'ensemble", collectes: 'Collectes', lots: "Lots d'objets", associations: 'Associations',
-  flotte: 'Véhicules et équipes', tournees: 'Tournées', features: 'Fonctionnalités',
+  flotte: 'Véhicules et équipes', tournees: 'Tournées', features: 'Fonctionnalités', carte: 'Carte',
 };
 
 async function afficher(vue) {

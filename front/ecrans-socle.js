@@ -134,4 +134,42 @@ async function tournees(conteneur) {
     ], liste);
 }
 
-export const ECRANS_SOCLE = { accueil, collectes, lots, associations, flotte, tournees };
+  async function carte(conteneur) {
+  const [collectesListe, depots] = (await tenter(() => Promise.all([api.collectes(), api.depots()]))) ?? [[], []];
+  conteneur.innerHTML = entete('Carte', 'Localisation des points de collecte et des dépôts.') +
+    '<div id="map" style="height: 540px; width: 100%; border-radius: 8px; z-index: 1;"></div>';
+
+  const map = L.map('map').setView([48.8566, 2.3522], 11);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap',
+  }).addTo(map);
+
+  const limites = [];
+
+  collectesListe.forEach((c) => {
+    const lat = c.adresse?.latitude ?? c.latitude;
+    const lon = c.adresse?.longitude ?? c.longitude;
+    if (lat == null || lon == null) return;
+    limites.push([lat, lon]);
+    L.circleMarker([lat, lon], { radius: 7, color: '#2d6a4f', fillColor: '#52b788', fillOpacity: 0.9 })
+      .bindPopup(`<strong>${echapper(c.reference)}</strong><br>${echapper(adresse(c.adresse))}`)
+      .addTo(map);
+  });
+
+  depots.forEach((d) => {
+    const lat = d.adresse?.latitude ?? d.latitude;
+    const lon = d.adresse?.longitude ?? d.longitude;
+    if (lat == null || lon == null) return;
+    limites.push([lat, lon]);
+    L.circleMarker([lat, lon], { radius: 8, color: '#1d3557', fillColor: '#457b9d', fillOpacity: 0.9 })
+      .bindPopup(`<strong>Dépôt : ${echapper(d.nom)}</strong><br>${echapper(adresse(d.adresse))}`)
+      .addTo(map);
+  });
+
+  if (limites.length > 0) {
+    map.fitBounds(limites, { padding: [30, 30] });
+  }
+}
+
+export const ECRANS_SOCLE = { accueil, collectes, lots, associations, flotte, tournees, carte };

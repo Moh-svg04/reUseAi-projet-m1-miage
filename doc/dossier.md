@@ -19,7 +19,7 @@ date: 20 octobre 2026
 | Jorys KANCEL | [`@Sinie-Kun`](https://github.com/Sinie-Kun) | jorys.kancel@gmail.com |
 | SALEKHA FALL | [`@salekhaf`](https://github.com/salekhaf) | zulekhfall@gmail.com |
 | SARAH METREF | [`@SarahMETREF`](https://github.com/SarahMETREF) | metrefsarah@gmail.com |
-| CAMILIA SABA | [`@fromwonderland`](https://github.com/fromwonderland) | camilia200@outlook.fr |
+| CAMILIA SABA | [`@fromwonderland`](https://github.com/fromwonderland) | camilia200@outlook.com |
 | MOHAMED GUEYE | [`@Moh-svg04`](https://github.com/Moh-svg04) | gueyemoe04@gmail.com |
 
  **Dépôt** : <https://github.com/Moh-svg04/reUseAi-projet-m1-miage> 

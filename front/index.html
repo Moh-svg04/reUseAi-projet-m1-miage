@@ -2,27 +2,40 @@
 <html lang="fr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Projet</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7f2">
+  <title>Revive — Réemploi solidaire</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header><h1>Projet</h1><p id="version" class="discret"></p></header>
-  <p class="erreur" id="erreur" role="alert"></p>
-  <main>
-    <!-- DEBUT EXEMPLE : section du module exemple, à supprimer avec exemple.js -->
-    <section id="section-exemple">
-      <h2>Exemple : notes et mots fréquents</h2>
-      <form id="form-note">
-        <label>Titre <input name="titre" required maxlength="120"></label>
-        <label>Contenu <textarea name="contenu" rows="4"></textarea></label>
-        <button type="submit">Ajouter</button>
-      </form>
-      <ul id="liste-notes" class="liste"></ul>
-      <div id="mots-frequents"></div>
-    </section>
-    <!-- FIN EXEMPLE -->
+<div class="app-shell">
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-mark">↻</div><div>revive<span class="brand-dot">.</span><small>RÉEMPLOI SOLIDAIRE</small></div></div>
+    <div class="nav-caption">SOCLE COMMUN</div>
+    <nav id="navigation">
+      <button class="nav-item" data-vue="accueil"><span>⌂</span>Vue d'ensemble</button>
+      <button class="nav-item" data-vue="collectes"><span>⌖</span>Collectes</button>
+      <button class="nav-item" data-vue="lots"><span>▦</span>Lots d'objets</button>
+      <button class="nav-item" data-vue="associations"><span>♡</span>Associations</button>
+      <button class="nav-item" data-vue="flotte"><span>▰</span>Véhicules et équipes</button>
+      <button class="nav-item" data-vue="tournees"><span>↝</span>Tournées</button>
+      <div class="nav-caption nav-caption-bas">ALGORITHMES</div>
+      <button class="nav-item" data-vue="features"><span>✳</span>Fonctionnalités <b>15</b></button>
+    </nav>
+    <div class="sidebar-footer"><div class="avatar">R</div><div><strong>Équipe Revive</strong><small id="version">M1 MIAGE</small></div></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="crumb">Revive <span>/</span> <strong id="titre-page">Vue d'ensemble</strong></div>
+      <div class="top-actions"><span class="live-dot" id="etat-api"></span><span id="etat-api-texte">API…</span>
+        <button class="icon-btn" title="Actualiser" id="actualiser">↻</button></div>
+    </header>
+    <p id="erreur" class="erreur" role="alert" hidden></p>
+    <section class="page" id="contenu"></section>
+    <footer class="page-footer">REVIVE · PROJET M1 MIAGE <span>Socle commun — les écrans des features se branchent dans front/features/</span></footer>
   </main>
-  <script type="module" src="app.js"></script>
+</div>
+<script type="module" src="app.js"></script>
 </body>
 </html>

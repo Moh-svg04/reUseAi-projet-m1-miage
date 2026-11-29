@@ -1,5 +1,7 @@
 // Client de l'API REST : seul module du front qui connaît les URL du back.
-export const API_URL = 'http://localhost:8080/api/v1';
+// Front embarqué dans le JAR (http://localhost:8080) : même origine, URL relative.
+// Front servi à part (python3 -m http.server 8000 -d front) : on vise le back sur le port 8080 (CORS autorisé).
+export const API_URL = location.port === '8000' ? 'http://localhost:8080/api/v1' : '/api/v1';
 
 async function appeler(chemin, options = {}) {
   const reponse = await fetch(`${API_URL}${chemin}`, {
@@ -14,12 +16,29 @@ async function appeler(chemin, options = {}) {
   return corps;
 }
 
-const envoyer = (methode, chemin, corps) => appeler(chemin, { method: methode, body: JSON.stringify(corps) });
+const filtre = (statut) => (statut ? `?statut=${encodeURIComponent(statut)}` : '');
 
+export const envoyer = (methode, chemin, corps) => appeler(chemin, { method: methode, body: JSON.stringify(corps) });
+export const lire = (chemin) => appeler(chemin);
+
+// ---------- technique ----------
 export const info = () => appeler('/info');
 
-// DEBUT EXEMPLE (module exemple, à supprimer)
-export const listerNotes = () => appeler('/notes');
-export const creerNote = (note) => envoyer('POST', '/notes', note);
-export const motsFrequents = (id, k) => appeler(`/notes/${id}/mots-frequents?k=${k}`);
-// FIN EXEMPLE
+// ---------- socle commun ----------
+export const categories = () => appeler('/categories');
+export const zones = () => appeler('/zones');
+export const depots = () => appeler('/depots');
+export const campagnes = () => appeler('/campagnes');
+export const collectes = (statut) => appeler(`/collectes${filtre(statut)}`);
+export const lotsDeCollecte = (collecteId) => appeler(`/collectes/${collecteId}/lots`);
+export const lots = (statut) => appeler(`/lots${filtre(statut)}`);
+export const associations = () => appeler('/associations');
+export const besoins = (statut) => appeler(`/besoins${filtre(statut)}`);
+export const vehicules = (disponiblesSeulement = false) => appeler(`/vehicules?disponible=${disponiblesSeulement}`);
+export const equipes = () => appeler('/equipes');
+export const tournees = () => appeler('/tournees');
+export const changerStatut = (ressource, id, statut) => envoyer('PATCH', `/${ressource}/${id}/statut`, { statut });
+
+// ---------- features ----------
+// Chaque feature ajoute ici SES fonctions d'appel, dans un bloc commenté « Fnn », par exemple :
+// export const regroupements = (parametres) => envoyer('POST', '/regroupements', parametres);

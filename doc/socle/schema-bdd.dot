@@ -1,0 +1,26 @@
+// Schéma du socle commun (V2__socle_commun.sql). Régénérer : dot -Tsvg schema-bdd.dot -o schema-bdd.svg
+digraph socle {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.15, ranksep=0.35, bgcolor="white"];
+  node  [shape=plain, fontname="Helvetica", fontsize=11];
+  edge  [color="#7b857e", arrowhead=crow, arrowtail=none, dir=both, arrowsize=0.7];
+
+  categorie_objet [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#e9f4ec"><b>categorie_objet</b></td></tr><tr><td align="left">id · code<br align="left"/>libelle<br align="left"/></td></tr></table>>];
+  zone [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#e9f4ec"><b>zone</b></td></tr><tr><td align="left">id · code<br align="left"/>nom<br align="left"/></td></tr></table>>];
+  campagne [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#eef3fa"><b>campagne</b></td></tr><tr><td align="left">id · reference<br align="left"/>nom · date_debut<br align="left"/>date_fin · statut<br align="left"/></td></tr></table>>];
+  depot [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#eef3fa"><b>depot</b></td></tr><tr><td align="left">id · reference<br align="left"/>nom · adresse<br align="left"/>lat · lon<br align="left"/>zone_id<br align="left"/></td></tr></table>>];
+  collecte [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#eef3fa"><b>collecte</b></td></tr><tr><td align="left">id · reference<br align="left"/>campagne_id · adresse<br align="left"/>lat · lon<br align="left"/>zone_id · date_collecte<br align="left"/>creneau_debut/fin · duree_service_min<br align="left"/>cout_estime_euros · statut<br align="left"/></td></tr></table>>];
+  lot_objet [label=<<table border="0" cellborder="2" cellspacing="0" cellpadding="3" color="#286e4b"><tr><td bgcolor="#286e4b"><font color="white"><b>lot_objet (PIVOT)</b></font></td></tr><tr><td align="left">id · reference<br align="left"/>collecte_id · categorie_id<br align="left"/>titre · description<br align="left"/>etat · quantite<br align="left"/>poids_kg · volume_m3<br align="left"/>valeur_estimee_euros · statut<br align="left"/></td></tr></table>>];
+  association [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#f3eefa"><b>association</b></td></tr><tr><td align="left">id · reference<br align="left"/>nom · adresse<br align="left"/>lat · lon<br align="left"/>zone_id<br align="left"/></td></tr></table>>];
+  besoin [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#f3eefa"><b>besoin</b></td></tr><tr><td align="left">id · association_id<br align="left"/>categorie_id · quantite<br align="left"/>priorite (1..5) · date_besoin<br align="left"/>date_limite · statut<br align="left"/></td></tr></table>>];
+  vehicule [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#fff1e5"><b>vehicule</b></td></tr><tr><td align="left">id · reference<br align="left"/>nom · immatriculation<br align="left"/>capacite_poids_kg · capacite_volume_m3<br align="left"/>emission_co2_g_km · disponible<br align="left"/>depot_id<br align="left"/></td></tr></table>>];
+  equipe [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#fff1e5"><b>equipe</b></td></tr><tr><td align="left">id · reference<br align="left"/>nom · effectif<br align="left"/>disponible · depot_id<br align="left"/></td></tr></table>>];
+  tournee [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#fff1e5"><b>tournee</b></td></tr><tr><td align="left">id · reference<br align="left"/>date_tournee · depot_id<br align="left"/>vehicule_id? · equipe_id?<br align="left"/>statut · origine<br align="left"/></td></tr></table>>];
+  etape_tournee [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="3"><tr><td bgcolor="#fff1e5"><b>etape_tournee</b></td></tr><tr><td align="left">id · tournee_id<br align="left"/>ordre · collecte_id<br align="left"/></td></tr></table>>];
+
+  campagne -> collecte; collecte -> lot_objet; categorie_objet -> lot_objet;
+  association -> besoin; categorie_objet -> besoin;
+  zone -> collecte; zone -> association; zone -> depot;
+  depot -> vehicule; depot -> equipe; depot -> tournee;
+  vehicule -> tournee [style=dashed]; equipe -> tournee [style=dashed];
+  tournee -> etape_tournee; collecte -> etape_tournee;
+}

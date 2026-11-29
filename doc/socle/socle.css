@@ -1,0 +1,10 @@
+/* Surcharge de doc/style.css pour le guide du socle */
+@page {
+  @top-left { content: "Revive · Guide du socle commun"; font: 500 7.5pt "Inter", "Helvetica Neue", sans-serif; color: #7a8094; }
+}
+html { font-size: 9.2pt; }
+pre, code { font-size: 7.6pt; }
+td, th { vertical-align: top; }
+pre { white-space: pre-wrap; word-break: break-word; }
+figure { break-inside: avoid; text-align: center; }
+figure img { width: 100%; }

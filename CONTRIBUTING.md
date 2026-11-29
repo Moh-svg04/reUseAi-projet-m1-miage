@@ -47,8 +47,13 @@ git config user.email "email-associé-à-ton-compte-github"
 ## Migrations de BD
 
 - Une migration poussée sur `develop` ou `main` n'est **jamais modifiée** : on en ajoute une nouvelle.
-- Se coordonner dans l'issue pour éviter que deux personnes prennent le même `V<n>`.
-- Données de démonstration : `src/main/resources/db/demo/R__donnees_demo.sql`, idempotentes.
+- **Numéros réservés** (aucune coordination nécessaire) : `V2`–`V99` pour le socle commun (après accord de l'équipe), `V1nn` puis `V1nn_1`, `V1nn_2`… pour la feature Fnn (ex. `V103__f03_regroupement.sql`). `spring.flyway.out-of-order=true` permet de fusionner les features dans n'importe quel ordre.
+- Une migration de feature ne crée que les tables de la feature ; elle ne modifie jamais une table du socle.
+- Données de démonstration : `R__donnees_demo.sql` pour le socle, `R__demo_fnn_<module>.sql` pour chaque feature, idempotentes.
+
+## Socle commun
+
+Le modèle partagé est dans `fr.miage.revive.socle` (guide : `doc/socle/guide-socle.pdf`). Une feature l'utilise **uniquement par ses ports d'entrée** (`socle.application.port.in`), jamais par ses tables, ses entités JPA ou ses services : ArchUnit le vérifie. Une évolution du socle passe par une PR séparée, pas par une PR de feature.
 
 ## Livraisons
 

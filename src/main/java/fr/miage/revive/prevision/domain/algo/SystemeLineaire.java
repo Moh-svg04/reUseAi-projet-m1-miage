@@ -1,26 +1,12 @@
 package fr.miage.revive.prevision.domain.algo;
 
+import static fr.miage.revive.socle.domain.model.Verifications.exiger;
+
+import fr.miage.revive.prevision.domain.exception.SystemeSingulierException;
+
 /**
  * Résolution d'un système linéaire A·x = b par ÉLIMINATION DE GAUSS AVEC PIVOT PARTIEL.
  * C'est le cœur numérique de la régression : on l'appelle avec A = XᵀX et b = Xᵀy.
- * <p>
- * Principe (à dérouler à la main sur l'exemple de la fiche : A = [[4,6],[6,14]], b = [52,88] → x = [10,2]) :
- * <ol>
- *   <li><b>Descente</b> : pour chaque colonne k = 0 … n-1,
- *     <ul>
- *       <li>choisir le PIVOT : la ligne p ≥ k où |A[p][k]| est le plus grand (pivot partiel : évite de diviser
- *           par un nombre nul ou minuscule, source d'erreurs d'arrondi) ;</li>
- *       <li>si |A[p][k]| < EPSILON : le système est singulier → lever SystemeSingulierException ;</li>
- *       <li>échanger les lignes k et p (dans A ET dans b) ;</li>
- *       <li>pour chaque ligne i > k : facteur = A[i][k] / A[k][k], puis ligne i ← ligne i − facteur × ligne k
- *           (dans A ET dans b). Après cette étape, A[i][k] vaut 0.</li>
- *     </ul></li>
- *   <li><b>Remontée</b> : A est triangulaire supérieure ; pour i = n-1 … 0,
- *       x[i] = (b[i] − Σ_{j>i} A[i][j]·x[j]) / A[i][i].</li>
- * </ol>
- * Complexité attendue : O(n³) pour la descente, O(n²) pour la remontée.
- * <p>
- * IMPORTANT : ne pas modifier les tableaux reçus (travailler sur des copies), l'appelant peut les réutiliser.
  */
 public final class SystemeLineaire {
 
@@ -30,19 +16,71 @@ public final class SystemeLineaire {
     private SystemeLineaire() {
     }
 
-    /**
-     * @param a matrice carrée n×n (non modifiée)
-     * @param b second membre de taille n (non modifié)
-     * @return la solution x de taille n
-     * @throws fr.miage.revive.socle.domain.exception.DonneeInvalideException si a n'est pas carrée ou si les tailles diffèrent
-     * @throws fr.miage.revive.prevision.domain.exception.SystemeSingulierException si le système n'a pas de solution unique
-     */
     public static double[] resoudre(double[][] a, double[] b) {
-        // TODO F01 (étudiant) :
-        //  0. vérifier les dimensions (a carrée, b de même taille) avec Verifications.exiger
-        //  1. copier a et b (indice : a[i].clone() pour chaque ligne, b.clone())
-        //  2. descente avec pivot partiel (voir la javadoc)
-        //  3. remontée
-        throw new UnsupportedOperationException("TODO F01 : SystemeLineaire.resoudre");
+        exiger(a != null && b != null, "la matrice A et le second membre b ne doivent pas être nuls");
+        int n = b.length;
+        exiger(n > 0, "la dimension du système doit être strictement positive");
+        exiger(a.length == n, "la matrice A doit avoir " + n + " lignes");
+        for (int i = 0; i < n; i++) {
+            exiger(a[i] != null && a[i].length == n, "la matrice A doit être carrée (" + n + "x" + n + ")");
+        }
+
+        // 1. Copie défensive de A et b pour ne pas modifier les tableaux reçus
+        double[][] m = new double[n][];
+        for (int i = 0; i < n; i++) {
+            m[i] = a[i].clone();
+        }
+        double[] rhs = b.clone();
+
+        // 2. Descente avec pivot partiel
+        for (int k = 0; k < n; k++) {
+            int pivotLigne = k;
+            double maxAbs = Math.abs(m[k][k]);
+            for (int p = k + 1; p < n; p++) {
+                double candidat = Math.abs(m[p][k]);
+                if (candidat > maxAbs) {
+                    maxAbs = candidat;
+                    pivotLigne = p;
+                }
+            }
+
+            if (maxAbs < EPSILON) {
+                throw new SystemeSingulierException("Système singulier : pivot nul à la colonne " + k);
+            }
+
+            if (pivotLigne != k) {
+                double[] tempLigne = m[k];
+                m[k] = m[pivotLigne];
+                m[pivotLigne] = tempLigne;
+
+                double tempRhs = rhs[k];
+                rhs[k] = rhs[pivotLigne];
+                rhs[pivotLigne] = tempRhs;
+            }
+
+            for (int i = k + 1; i < n; i++) {
+                double facteur = m[i][k] / m[k][k];
+                m[i][k] = 0.0;
+                for (int j = k + 1; j < n; j++) {
+                    m[i][j] -= facteur * m[k][j];
+                }
+                rhs[i] -= facteur * rhs[k];
+            }
+        }
+
+        // 3. Remontée sur matrice triangulaire supérieure
+        double[] x = new double[n];
+        for (int i = n - 1; i >= 0; i--) {
+            double somme = rhs[i];
+            for (int j = i + 1; j < n; j++) {
+                somme -= m[i][j] * x[j];
+            }
+            if (Math.abs(m[i][i]) < EPSILON) {
+                throw new SystemeSingulierException("Système singulier lors de la remontée à la ligne " + i);
+            }
+            x[i] = somme / m[i][i];
+        }
+
+        return x;
     }
 }

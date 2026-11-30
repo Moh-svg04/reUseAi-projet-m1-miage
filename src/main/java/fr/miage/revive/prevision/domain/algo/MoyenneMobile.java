@@ -4,6 +4,7 @@ import static fr.miage.revive.socle.domain.model.Verifications.exiger;
 
 import fr.miage.revive.prevision.domain.model.MethodePrevision;
 import fr.miage.revive.prevision.domain.model.SerieHebdomadaire;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -32,11 +33,17 @@ public class MoyenneMobile implements Previseur {
     @Override
     public List<Double> prevoir(SerieHebdomadaire historique, int horizon) {
         exiger(horizon >= 1, "l'horizon doit valoir au moins 1");
-        // TODO F01 (étudiant) :
-        //  1. combien de semaines prendre ? min(fenetre, historique.taille())
-        //  2. faire la moyenne des DERNIÈRES semaines de la série (historique.quantite(i))
-        //  3. renvoyer une liste de « horizon » fois cette moyenne (indice : java.util.Collections.nCopies)
-        throw new UnsupportedOperationException("TODO F01 : MoyenneMobile.prevoir");
+        int n = historique.taille();
+        int k = Math.min(fenetre, n);
+        int debut = n - k;
+
+        double somme = 0.0;
+        for (int i = debut; i < n; i++) {
+            somme += historique.quantite(i);
+        }
+
+        double moyenne = somme / k;
+        return Collections.nCopies(horizon, moyenne);
     }
 
     @Override

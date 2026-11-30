@@ -4,6 +4,8 @@ import static fr.miage.revive.socle.domain.model.Verifications.exiger;
 
 import fr.miage.revive.prevision.domain.model.Evaluation;
 import fr.miage.revive.prevision.domain.model.SerieHebdomadaire;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Évaluation par DÉCOUPAGE TEMPOREL : on entraîne sur les premières semaines, on teste sur les suivantes.
@@ -28,12 +30,27 @@ public final class EvaluateurTemporel {
      */
     public static Evaluation evaluer(SerieHebdomadaire serie, Previseur modele, Previseur baseline, double partEntrainement) {
         exiger(partEntrainement > 0 && partEntrainement < 1, "la part d'entraînement doit être strictement entre 0 et 1");
-        // TODO F01 (étudiant) :
-        //  1. nbEntrainement = (int) (serie.taille() * partEntrainement) ; nbTest = taille - nbEntrainement
-        //     exiger au moins 1 semaine de chaque côté
-        //  2. entrainement = serie.sousSerie(0, nbEntrainement) ; reel = les quantités des semaines de test
-        //  3. prevuModele = modele.prevoir(entrainement, nbTest) ; prevuBaseline = baseline.prevoir(entrainement, nbTest)
-        //  4. renvoyer new Evaluation(mae modèle, rmse modèle, mae baseline, rmse baseline, nbTest)
-        throw new UnsupportedOperationException("TODO F01 : EvaluateurTemporel.evaluer");
+
+        int nbEntrainement = (int) (serie.taille() * partEntrainement);
+        int nbTest = serie.taille() - nbEntrainement;
+        exiger(nbEntrainement >= 1 && nbTest >= 1, "la série doit contenir au moins une semaine d'entraînement et une semaine de test");
+
+        SerieHebdomadaire entrainement = serie.sousSerie(0, nbEntrainement);
+
+        List<Double> reel = new ArrayList<>(nbTest);
+        for (int i = nbEntrainement; i < serie.taille(); i++) {
+            reel.add((double) serie.quantite(i));
+        }
+
+        List<Double> prevuModele = modele.prevoir(entrainement, nbTest);
+        List<Double> prevuBaseline = baseline.prevoir(entrainement, nbTest);
+
+        return new Evaluation(
+                Metriques.mae(reel, prevuModele),
+                Metriques.rmse(reel, prevuModele),
+                Metriques.mae(reel, prevuBaseline),
+                Metriques.rmse(reel, prevuBaseline),
+                nbTest
+        );
     }
 }

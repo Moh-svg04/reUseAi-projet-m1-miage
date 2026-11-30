@@ -1,8 +1,12 @@
 package fr.miage.revive.prevision.domain.algo;
 
+import static fr.miage.revive.socle.domain.model.Verifications.exiger;
+
+import fr.miage.revive.prevision.domain.exception.SystemeSingulierException;
 import fr.miage.revive.prevision.domain.model.MethodePrevision;
 import fr.miage.revive.prevision.domain.model.SerieHebdomadaire;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -41,24 +45,55 @@ public class RegressionLineaire implements Previseur {
      * Entraîne le modèle sur toute la série et renvoie les coefficients [β0, β1, β2, β3].
      */
     public double[] coefficients(SerieHebdomadaire serie) {
-        // TODO F01 (étudiant) — LE CŒUR DE TA FEATURE :
-        //  1. construire XᵀX (matrice NB_VARIABLES × NB_VARIABLES) et Xᵀy (vecteur NB_VARIABLES)
-        //     SANS construire X entièrement : pour chaque semaine i, x = variables(i, serie.lundi(i)),
-        //     puis XᵀX[j][k] += x[j]*x[k]  et  Xᵀy[j] += x[j]*serie.quantite(i)
-        //  2. β = SystemeLineaire.resoudre(XᵀX, Xᵀy)
-        //  3. si SystemeSingulierException : ajouter LAMBDA_RIDGE à chaque XᵀX[j][j] et résoudre à nouveau
-        throw new UnsupportedOperationException("TODO F01 : RegressionLineaire.coefficients");
+        exiger(serie != null, "la série historique ne doit pas être nulle");
+        exiger(serie.taille() >= 1, "la série historique doit contenir au moins une semaine");
+
+        double[][] xtx = new double[NB_VARIABLES][NB_VARIABLES];
+        double[] xty = new double[NB_VARIABLES];
+
+        int n = serie.taille();
+        for (int i = 0; i < n; i++) {
+            double[] x = variables(i, serie.lundi(i));
+            double y = serie.quantite(i);
+            for (int j = 0; j < NB_VARIABLES; j++) {
+                xty[j] += x[j] * y;
+                for (int k = 0; k < NB_VARIABLES; k++) {
+                    xtx[j][k] += x[j] * x[k];
+                }
+            }
+        }
+
+        try {
+            return SystemeLineaire.resoudre(xtx, xty);
+        } catch (SystemeSingulierException ex) {
+            for (int j = 0; j < NB_VARIABLES; j++) {
+                xtx[j][j] += LAMBDA_RIDGE;
+            }
+            return SystemeLineaire.resoudre(xtx, xty);
+        }
     }
 
     @Override
     public List<Double> prevoir(SerieHebdomadaire historique, int horizon) {
-        // TODO F01 (étudiant) :
-        //  0. vérifier horizon >= 1 (Verifications.exiger)
-        //  1. β = coefficients(historique)
-        //  2. pour h = 0 … horizon-1 : la semaine prévue a l'indice t = historique.taille() + h
-        //     et commence le lundi historique.lundi(t) ; prévision = Σ β[j] * variables(t, lundi)[j]
-        //  3. ramener à 0 toute prévision négative (une demande n'est jamais négative)
-        throw new UnsupportedOperationException("TODO F01 : RegressionLineaire.prevoir");
+        exiger(horizon >= 1, "l'horizon doit valoir au moins 1");
+
+        double[] beta = coefficients(historique);
+        int taille = historique.taille();
+        List<Double> predictions = new ArrayList<>(horizon);
+
+        for (int h = 0; h < horizon; h++) {
+            int t = taille + h;
+            LocalDate lundi = historique.lundi(t);
+            double[] x = variables(t, lundi);
+
+            double estimation = 0.0;
+            for (int j = 0; j < NB_VARIABLES; j++) {
+                estimation += beta[j] * x[j];
+            }
+            predictions.add(Math.max(0.0, estimation));
+        }
+
+        return predictions;
     }
 
     @Override

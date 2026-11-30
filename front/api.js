@@ -42,3 +42,9 @@ export const changerStatut = (ressource, id, statut) => envoyer('PATCH', `/${res
 // ---------- features ----------
 // Chaque feature ajoute ici SES fonctions d'appel, dans un bloc commenté « Fnn », par exemple :
 // export const regroupements = (parametres) => envoyer('POST', '/regroupements', parametres);
+
+// F02 — Correspondance objets / besoins (algorithme hongrois)
+export const appariements = () => appeler('/appariements');
+export const appariement = (id) => appeler(`/appariements/${id}`);
+export const calculerAppariement = () => envoyer('POST', '/appariements');
+export const changerStatutAppariement = (id, statut) => envoyer('PATCH', `/appariements/${id}/statut`, { statut });

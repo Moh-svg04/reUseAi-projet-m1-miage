@@ -42,3 +42,13 @@ export const changerStatut = (ressource, id, statut) => envoyer('PATCH', `/${res
 // ---------- features ----------
 // Chaque feature ajoute ici SES fonctions d'appel, dans un bloc commenté « Fnn », par exemple :
 // export const regroupements = (parametres) => envoyer('POST', '/regroupements', parametres);
+
+// F05 - Chargement des vehicules
+export const genererChargement = (donnees) =>
+    envoyer('POST', '/chargements', donnees);
+
+export const listerChargements = () =>
+    lire('/chargements');
+
+export const trouverChargement = (id) =>
+    lire(`/chargements/${id}`);

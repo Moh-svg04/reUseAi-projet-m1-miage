@@ -11,7 +11,9 @@ import fr.miage.revive.socle.domain.model.Coordonnees;
 import fr.miage.revive.socle.domain.model.Depot;
 import fr.miage.revive.socle.domain.model.StatutBesoin;
 import fr.miage.revive.socle.domain.model.Zone;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -44,8 +46,15 @@ final class FauxSocle {
         besoins.add(new Besoin((long) besoins.size() + 1, associationId, categorieId, quantite, 3, date, null, statut));
     }
 
+    /** Service dont « aujourd'hui » est loin après toutes les données des tests : aucune semaine n'est en cours. */
     PrevisionService service() {
-        return new PrevisionService(besoins(), associations(), referentiel());
+        return service(LocalDate.of(2030, 1, 1));
+    }
+
+    /** Service dont « aujourd'hui » est la date indiquée (horloge figée : test reproductible). */
+    PrevisionService service(LocalDate aujourdhui) {
+        Clock horloge = Clock.fixed(aujourdhui.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
+        return new PrevisionService(besoins(), associations(), referentiel(), horloge);
     }
 
     private GererBesoins besoins() {

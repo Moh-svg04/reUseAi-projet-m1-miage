@@ -104,6 +104,33 @@ class PrevisionServiceTest {
     }
 
     @Test
+    void laSemaineEnCoursEtLesBesoinsFutursSontIgnores() {
+        Long asso = socle.association(FauxSocle.NORD);
+        demandeConstante(asso, VETEMENTS, 20, 5);                          // semaines 0 à 19, terminées
+        socle.besoin(asso, VETEMENTS, DEBUT.plusWeeks(20), 500);          // semaine 20 : en cours, incomplète
+        socle.besoin(asso, VETEMENTS, DEBUT.plusWeeks(25), 500);          // dans le futur
+        LocalDate mercrediDeLaSemaine20 = DEBUT.plusWeeks(20).plusDays(2);
+
+        PrevisionCategorie vetements = socle.service(mercrediDeLaSemaine20).prevoir(FauxSocle.NORD, 2).get(0);
+
+        // la série s'arrête à la semaine 19 : la première semaine prévue est la semaine en cours…
+        assertThat(vetements.semaines().get(0).lundi()).isEqualTo(DEBUT.plusWeeks(20));
+        // … et les 500 n'ont pas pesé : la série est restée constante à 5
+        assertThat(vetements.semaines().get(0).quantite()).isCloseTo(5.0, within(1e-6));
+    }
+
+    @Test
+    void desDonneesAnciennesNeSontPasCompleteesParDesSemainesVides() {
+        // données jusqu'à la semaine 19, mais « aujourd'hui » est un an plus tard : pas 52 semaines de zéros ajoutées
+        demandeConstante(socle.association(FauxSocle.NORD), VETEMENTS, 20, 5);
+
+        PrevisionCategorie vetements = socle.service(DEBUT.plusWeeks(72)).prevoir(FauxSocle.NORD, 1).get(0);
+
+        assertThat(vetements.semaines().get(0).lundi()).isEqualTo(DEBUT.plusWeeks(20));
+        assertThat(vetements.semaines().get(0).quantite()).isCloseTo(5.0, within(1e-6));
+    }
+
+    @Test
     void aucunBesoinNulPartDonneUneListeVide() {
         socle.association(FauxSocle.NORD);
         assertThat(socle.service().prevoir(FauxSocle.NORD, 4).isEmpty()).isTrue();

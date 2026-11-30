@@ -20,6 +20,7 @@ import fr.miage.revive.socle.application.port.in.GererBesoins;
 import fr.miage.revive.socle.domain.exception.RessourceIntrouvableException;
 import fr.miage.revive.socle.domain.model.Association;
 import fr.miage.revive.socle.domain.model.Besoin;
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +30,9 @@ import java.util.stream.Collectors;
 
 /**
  * Prévision de la demande d'une zone. Lit le socle UNIQUEMENT par ses ports d'entrée, construit les séries,
- * puis applique les RÈGLES DE CHOIX DE MÉTHODE de la fiche F01 :
+ * en ignorant la SEMAINE EN COURS (incomplète : la prévoir à partir de quelques jours fausserait la dernière
+ * observation) et tout besoin daté dans le futur ; les séries s'arrêtent à la dernière semaine complète observée.
+ * Puis il applique les RÈGLES DE CHOIX DE MÉTHODE de la fiche F01 :
  * <ol>
  *   <li>série d'au moins {@link #SEMAINES_MIN_REGRESSION} semaines → RÉGRESSION, évaluée contre la baseline ;</li>
  *   <li>série plus courte → BASELINE (moyenne mobile), sans évaluation (trop peu de semaines pour la découper) ;</li>
@@ -45,13 +48,20 @@ public class PrevisionService implements PrevoirDemande {
     private final GererBesoins besoins;
     private final GererAssociations associations;
     private final ConsulterReferentiel referentiel;
+    private final Clock horloge;
     private final Previseur regression = new RegressionLineaire();
     private final Previseur baseline = new MoyenneMobile();
 
-    public PrevisionService(GererBesoins besoins, GererAssociations associations, ConsulterReferentiel referentiel) {
+    /**
+     * @param horloge donne « aujourd'hui » : l'heure réelle en production, une date fixe dans les tests
+     *                (sans elle, le résultat dépendrait du jour où l'on lance les tests).
+     */
+    public PrevisionService(GererBesoins besoins, GererAssociations associations, ConsulterReferentiel referentiel,
+            Clock horloge) {
         this.besoins = besoins;
         this.associations = associations;
         this.referentiel = referentiel;
+        this.horloge = horloge;
     }
 
     @Override
@@ -62,7 +72,8 @@ public class PrevisionService implements PrevoirDemande {
             throw new RessourceIntrouvableException("Zone", zoneId);
         }
 
-        List<Observation> observations = observations();
+        LocalDate lundiCourant = ConstructionSeries.lundiDe(LocalDate.now(horloge));
+        List<Observation> observations = observationsDesSemainesTerminees(lundiCourant);
         if (observations.isEmpty()) {
             return List.of();
         }
@@ -79,14 +90,18 @@ public class PrevisionService implements PrevoirDemande {
         return repliSurLesAutresZones(series, dernierLundi, horizon);
     }
 
-    /** Tous les besoins (quel que soit leur statut), rattachés à la zone de leur association. */
-    private List<Observation> observations() {
+    /**
+     * Tous les besoins (quel que soit leur statut) des semaines TERMINÉES, rattachés à la zone de leur association.
+     * Les besoins de la semaine en cours, ou datés dans le futur, sont écartés.
+     */
+    private List<Observation> observationsDesSemainesTerminees(LocalDate lundiCourant) {
         Map<Long, Long> zoneParAssociation = associations.lister().stream()
                 .collect(Collectors.toMap(Association::id, a -> a.adresse().zoneId()));
         List<Observation> observations = new ArrayList<>();
         for (Besoin besoin : besoins.lister(null)) {
             Long zone = zoneParAssociation.get(besoin.associationId());
-            if (zone != null) {
+            boolean semaineTerminee = ConstructionSeries.lundiDe(besoin.dateBesoin()).isBefore(lundiCourant);
+            if (zone != null && semaineTerminee) {
                 observations.add(new Observation(zone, besoin.categorieId(), besoin.dateBesoin(), besoin.quantite()));
             }
         }

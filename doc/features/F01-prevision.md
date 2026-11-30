@@ -136,7 +136,7 @@ Avec n ≈ 104, d = 4 et c = 10, cela représente quelques dizaines de milliers 
  
 ### Données de démonstration
  
-Les besoins de la démo du socle couvrent quelques jours seulement : insuffisant pour apprendre une tendance ou une saison. Le fichier `R__donnees_demo_f01_prevision.sql` ajoute **104 semaines de besoins historiques** (du 25 novembre 2024 au 16 novembre 2026), avec le statut `SATISFAIT` : ils ne perturbent donc pas F02, F09 et F13, qui travaillent sur les besoins `OUVERT`.
+Les besoins de la démo du socle couvrent quelques jours seulement : insuffisant pour apprendre une tendance ou une saison. Le fichier `R__donnees_demo_f01_prevision.sql` ajoute **2 043 besoins historiques sur 105 semaines** (du 25 novembre 2024 au 23 novembre 2026), avec le statut `SATISFAIT` : ils ne perturbent donc pas F02, F09 et F13, qui travaillent sur les besoins `OUVERT`.
  
 Ces données sont **synthétiques**, générées par un script à graine fixe (`outils/generer_demo_f01.py`, graine 2026) pour être reproductibles. Chaque catégorie suit une forme choisie :
  
@@ -155,29 +155,33 @@ Ces données servent à **vérifier que l'algorithme fonctionne et à comparer l
  
 ### Impact sur les couches
  
-- **BD** : pas de nouvelle table ; données de démo `R__donnees_demo_f01_prevision.sql`.
+- **BD** : pas de nouvelle table ; données de démo `R__donnees_demo_f01_prevision.sql` (générées par `outils/generer_demo_f01.py`).
 - **Back** : module `prevision` :
-  - `domain` : séries, `Previseur` (régression, moyenne mobile), résolution de Gauss, métriques ;
-  - `application` : port d'entrée `PrevoirDemande`, service qui lit le socle par `GererBesoins`, `GererAssociations` et `ConsulterReferentiel` ;
-  - `config` : assemblage Spring.
+  - `domain/model` : `SerieHebdomadaire`, `Observation`, `PrevisionCategorie`, `SemainePrevue`, `Evaluation`, `MethodePrevision` ;
+  - `domain/algo` : `Previseur`, `RegressionLineaire`, `MoyenneMobile`, `SystemeLineaire` (Gauss), `Metriques` (MAE, RMSE), `EvaluateurTemporel` (découpage 80/20), `ConstructionSeries` ;
+  - `application` : port d'entrée `PrevoirDemande`, service `PrevisionService` qui lit le socle uniquement par `GererBesoins`, `GererAssociations` et `ConsulterReferentiel` ;
+  - `config` : `PrevisionConfiguration` (assemblage Spring, horloge réelle).
 - **API** : `GET /api/v1/previsions?zoneId={id}&horizon={1..12}` :
-  - 200 : pour chaque catégorie, la méthode utilisée, les quantités prévues semaine par semaine et l'évaluation (MAE et RMSE du modèle et de la baseline) ;
-  - 400 : horizon absent, inférieur à 1 ou supérieur à 12 ;
-  - 404 : zone inconnue.
-- **Front** : écran F01 : choix de la zone et de l'horizon, tableau des prévisions par catégorie, comparaison des erreurs modèle / baseline, mention de la méthode utilisée.
+  - 200 : `{ zoneId, horizon, previsions: [ { categorieId, methode, semaines: [{lundi, quantite}], evaluation: {maeModele, rmseModele, maeBaseline, rmseBaseline, semainesTest, modeleMeilleurQueBaseline} | null } ] }` ;
+  - 400 (`problem+json`) : paramètre absent, horizon inférieur à 1 ou supérieur à 12 ;
+  - 404 (`problem+json`) : zone inconnue.
+- **Front** : `front/features/f01-prevision.js` : choix de la zone et de l'horizon ; barres « à collecter en priorité » (demande totale prévue par catégorie, triée) ; détail par semaine avec la méthode utilisée ; colonne « Fiabilité » (modèle plus précis / règle simple aussi précise, avec les deux MAE) ; note explicative pour une zone sans historique.
+  
 ### Critères d'acceptation
  
 - Mesure : MAE et RMSE du modèle et de la baseline sur les 20 % de semaines les plus récentes de chaque série.
-- [ ] Pour une zone avec historique (Paris Nord) et un horizon de 4, l'API renvoie 200 et, pour chaque catégorie ayant un historique, exactement 4 semaines de prévision.
-- [ ] Sur une série parfaitement linéaire (ex. 10, 12, 14, 16), la régression retrouve les coefficients exacts (β0 = 10, β1 = 2) et prévoit 18 pour la semaine suivante.
-- [ ] Sur des séries générées avec des coefficients connus et sans bruit (graine fixe), la régression retrouve ces coefficients à 10⁻⁶ près.
-- [ ] Sur les données de démo, pour les catégories saisonnières (vêtements, mobilité), la MAE du modèle est inférieure à celle de la baseline.
-- [ ] Une série de moins de 12 semaines est prévue par la baseline (méthode `BASELINE`), sans erreur.
-- [ ] Une zone sans historique (Paris Centre) reçoit une prévision par catégorie égale à la moyenne des prévisions des autres zones (méthode `REPLI_AUTRES_ZONES`).
-- [ ] Aucune quantité prévue n'est négative (propriété vérifiée sur des séries aléatoires à graine fixe).
-- [ ] Une série constante (système singulier) ne provoque pas d'erreur : la régularisation ou le repli sur la baseline s'applique.
-- [ ] Aucune semaine de la période de test n'est utilisée pour l'entraînement de l'évaluation.
-- [ ] Zone inconnue : 404 ; horizon 0 ou 13 : 400, au format `problem+json`.
+- [x] Pour une zone avec historique (Paris Nord) et un horizon de 4, l'API renvoie 200 et, pour chaque catégorie ayant un historique, exactement 4 semaines de prévision. — `PrevisionApiIT.uneZoneAvecHistoriqueRecoitUnePrevisionParCategorieSurToutLHorizon`
+- [x] Sur une série parfaitement linéaire, la régression retrouve les coefficients exacts et prolonge la droite (y = 10 + 2t sur 60 semaines → β = [10, 2, 0, 0], 130 à la semaine 60). — `RegressionLineaireTest.uneSerieParfaitementLineaireEstRetrouveeExactement` ; l'exemple 10, 12, 14, 16 de la fiche est résolu par `SystemeLineaireTest.resoutLExempleDeLaFiche`
+- [x] Sur des séries générées avec des coefficients connus et sans bruit (graine fixe), la régression retrouve ces coefficients à 10⁻⁶ près. — `RegressionLineaireTest.retrouveDesCoefficientsConnusSurDesSeriesSansBruit` (50 séries)
+- [x] Sur une catégorie saisonnière, la MAE du modèle est inférieure à celle de la baseline. — sur la démo (vêtements, Paris Nord) : `PrevisionApiIT.surUneCategorieSaisonniereLeModeleBatLaBaseline` ; sur une saison synthétique (erreur au moins 10 fois plus faible) : `RegressionLineaireTest.captureUneSaisonnaliteQueLaMoyenneMobileRate`
+- [x] Une série de moins de 12 semaines est prévue par la baseline (méthode `BASELINE`), sans erreur. — `PrevisionServiceTest.unHistoriqueTropCourtEstPrevuParLaBaselineSansEvaluation`, `PrevisionApiIT.uneSerieTropCourteEstPrevueParLaBaseline` (sport, Paris Sud)
+- [x] Une zone sans historique (Paris Centre) reçoit une prévision par catégorie égale à la moyenne des prévisions des autres zones (méthode `REPLI_AUTRES_ZONES`). — `PrevisionServiceTest.uneZoneSansHistoriqueRecoitLaMoyenneDesAutresZones`, `PrevisionApiIT.uneZoneSansAssociationRecoitLeRepliSurLesAutresZones`
+- [x] Aucune quantité prévue n'est négative (propriété vérifiée sur 200 séries aléatoires à graine fixe, pour chaque stratégie). — `PreviseurContratTest.lesPrevisionsSontToujoursFiniesEtPositives`, `RegressionLineaireTest.uneTendanceDecroissanteNeDonneJamaisDePrevisionNegative`
+- [x] Un système singulier ne provoque pas d'erreur : la régularisation ridge s'applique. — `RegressionLineaireTest.uneSerieTropCourtePourQuatreCoefficientsNeProvoquePasDErreur` (2 semaines pour 4 coefficients), `SystemeLineaireTest.unSystemeSingulierEstSignale`
+- [x] Aucune semaine de la période de test n'est utilisée pour l'entraînement de l'évaluation. — `EvaluateurTemporelTest.decoupeQuatreVingtsVingtSansJamaisMontrerLesSemainesDeTest` (prévisionnistes « espions »)
+- [x] La semaine en cours (incomplète) et les besoins futurs sont ignorés. — `PrevisionServiceTest.laSemaineEnCoursEtLesBesoinsFutursSontIgnores`
+- [x] Zone inconnue : 404 ; horizon 0, 13 ou absent : 400, au format `problem+json`. — `PrevisionApiIT.uneZoneInconnueRenvoie404`, `PrevisionApiIT.unHorizonHorsBornesOuAbsentRenvoie400`, `PrevisionServiceTest.unHorizonHorsBornesEstRefuse`
+      
 ### Limites connues
  
 - **Données synthétiques** : on peut affirmer que l'algorithme retrouve des tendances et des saisons connues, et qu'il bat la baseline sur ces données ; on ne peut pas affirmer une précision sur la demande réelle de Revive.
@@ -189,20 +193,29 @@ Ces données servent à **vérifier que l'algorithme fonctionne et à comparer l
 - **Évolution prévue** : stratégie Holt-Winters, alimentation par les besoins réels au fil du temps, stockage des prévisions pour comparer a posteriori prévision et réalité.
 ## 2. Bilan (à compléter en fin de feature)
  
-### Tests
-<!-- Nombre de tests par type, propriétés vérifiées, couverture du module. -->
-
+**64 tests exécutés** pour F01 (59 méthodes de test ; les 5 tests du contrat `Previseur` s'exécutent pour chacune des 2 stratégies), tous verts, `./gradlew build` vert (ArchUnit compris).
+ 
+| Type | Nombre | Classes |
+|---|---|---|
+| Unitaires du domaine (sans Spring) | 48 | `SerieHebdomadaireTest`, `MetriquesTest`, `MoyenneMobileTest`, `RegressionLineaireTest` (+ contrat commun `PreviseurContratTest`), `SystemeLineaireTest`, `EvaluateurTemporelTest`, `ConstructionSeriesTest` |
+| Service, avec un faux socle en mémoire | 10 | `PrevisionServiceTest` (`FauxSocle`) |
+| Intégration de l'API (MockMvc, H2, Flyway, démo) | 6 | `PrevisionApiIT` |
+ 
+- **Propriétés sur données aléatoires, graine fixe (42)** : prévisions finies et ≥ 0 (200 séries, pour chaque stratégie) ; Gauss retrouve une solution connue (300 systèmes, tailles 1 à 8) ; coefficients connus retrouvés à 10⁻⁶ (50 séries) ; RMSE ≥ MAE ≥ 0 (300 listes).
+- **Plusieurs implémentations d'un même contrat** : classe abstraite `PreviseurContratTest`, héritée par `MoyenneMobileTest` et `RegressionLineaireTest`.
+- **Les tests détectent les erreurs** : trois bugs volontaires (pivot partiel supprimé, prévisions négatives non ramenées à 0, moyenne sur les premières semaines au lieu des dernières) font chacun échouer au moins un test.
+- **Couverture du module `prevision`** : XX % des lignes, XX % des branches (rapport JaCoCo : `build/reports/jacoco/test/html/index.html`, package `fr.miage.revive.prevision`).
 ### Part IA / part humaine
 
-| Compétence | Part IA | Plafond |
-|---|---|---|
-| Idéation | % | 30 % |
-| Conception | % | 30 % |
-| Spécification | % | 40 % |
-| Algorithmique | % | 30 % |
-| Validation | % | 20 % |
-| Code | % | 70 % |
-| Tests | % | 60 % |
-| CI/CD | % | 80 % |
-| Rédaction | % | 70 % |
-| Débogage | % | 70 % |
+| Compétence | Part IA | Plafond | Commentaire |
+|---|---|---|---|
+| Idéation | 30 % | 30 % | L'idée, l'approche (régression comparée à une baseline), la mesure et les cas limites viennent de la proposition de l'équipe. J'ai décidé d'utiliser les besoins du socle comme historique. L'IA a proposé la modélisation de la saison par sinus et cosinus. |
+| Conception | 25 %  | 30 % |Respect de l'architecture hexagonale proposé par le template du prof. L'IA m'a proposé plusieurs design patterns avec les pour et les contre et j'ai choisi le pattern Strategy.  |
+| Spécification | 40 %  | 40 % | Critères d'acceptation rédigés avec l'aide de l'IA, puis relus, ajustés et validés selon les règles et cas limites de F01. |
+| Algorithmique | 25% | 30 % | Ce sont des algorithme que j'ai eu a mettre en place lors de ma licence en informatique l'IA a  surtout servi a passer de pseudo code / python -> java  |
+| Validation | 30 % | 20 % | iantScénario joué de bout en bout et vérifications effectuées ; l'IA a aidé à structurer les jeux de test et contrôles. |
+| Code | 75 %  | 70 % |  |
+| Tests | 55 %  | 60 % | Les cas de test ont été définis par moi-même pour identifier les potentielles failles et les limites du code ; exécution et relecture assurées (avec appui de l'IA pour la rédaction/mise en forme)  |
+| CI/CD | 0 % | 80 % | pas de changement |
+| Rédaction | 70 % | 70 % | l'IA a beaucoup aidé à la rédaction notamment de la java doc des commentaires de codes pour faciliter la relecture par mes collègues  |
+| Débogage | 60 % | 70 % | import manquant signalé par l'IA ; builds, échecs et lancement diagnostiqués par moi même  |

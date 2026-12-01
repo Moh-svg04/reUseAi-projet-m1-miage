@@ -1,0 +1,27 @@
+// Base de données du socle commun (tables principales). En vert : tables lues par F01.
+// Régénérer : dot -Tsvg base-de-donnees.dot -o base-de-donnees.svg
+digraph bd {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.35, ranksep=0.9, bgcolor="white", pad=0.2];
+  node  [shape=plain, fontname="Helvetica", fontsize=10];
+  edge  [color="#7b857e", fontname="Helvetica", fontsize=9, fontcolor="#5a6b60", arrowsize=0.7, arrowhead=none];
+
+  zone [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#286e4b"><tr><td bgcolor="#286e4b"><font color="white"><b>zone</b></font></td></tr><tr><td align="left">id<br align="left"/>code (PARIS_NORD…)<br align="left"/>nom<br align="left"/></td></tr></table>>];
+  categorie [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#286e4b"><tr><td bgcolor="#286e4b"><font color="white"><b>categorie_objet</b></font></td></tr><tr><td align="left">id<br align="left"/>code (VETEMENTS…)<br align="left"/>libelle<br align="left"/></td></tr></table>>];
+  association [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#286e4b"><tr><td bgcolor="#286e4b"><font color="white"><b>association</b></font></td></tr><tr><td align="left">id, nom<br align="left"/>adresse, latitude, longitude<br align="left"/>zone_id<br align="left"/></td></tr></table>>];
+  besoin [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#286e4b"><tr><td bgcolor="#286e4b"><font color="white"><b>besoin</b></font></td></tr><tr><td align="left">id<br align="left"/>association_id, categorie_id<br align="left"/>quantite, priorite (1 à 5)<br align="left"/>date_besoin, statut<br align="left"/></td></tr></table>>];
+  campagne [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#9aa59d"><tr><td bgcolor="#eef3fa"><b>campagne</b></td></tr><tr><td align="left">id, nom<br align="left"/>date_debut, date_fin<br align="left"/></td></tr></table>>];
+  collecte [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#9aa59d"><tr><td bgcolor="#eef3fa"><b>collecte</b></td></tr><tr><td align="left">id, campagne_id<br align="left"/>adresse, zone_id<br align="left"/>date, créneau, coût<br align="left"/></td></tr></table>>];
+  lot [label=<<table border="0" cellborder="2" cellspacing="0" cellpadding="4" color="#9aa59d"><tr><td bgcolor="#eef3fa"><b>lot_objet (pivot)</b></td></tr><tr><td align="left">id, collecte_id, categorie_id<br align="left"/>titre, état, quantité<br align="left"/>poids_kg, volume_m3, valeur<br align="left"/></td></tr></table>>];
+  vehicule [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#9aa59d"><tr><td bgcolor="#fff1e5"><b>vehicule</b></td></tr><tr><td align="left">id, capacité poids / volume<br align="left"/>émissions CO₂, depot_id<br align="left"/></td></tr></table>>];
+  tournee [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#9aa59d"><tr><td bgcolor="#fff1e5"><b>tournee + etape_tournee</b></td></tr><tr><td align="left">date, depot_id, vehicule_id<br align="left"/>collectes dans l'ordre<br align="left"/></td></tr></table>>];
+
+  zone -> association     [headlabel="n", taillabel="1"];
+  association -> besoin   [headlabel="n", taillabel="1"];
+  categorie -> besoin     [headlabel="n", taillabel="1"];
+  campagne -> collecte    [headlabel="n", taillabel="1"];
+  zone -> collecte        [headlabel="n", taillabel="1"];
+  collecte -> lot         [headlabel="n", taillabel="1"];
+  categorie -> lot        [headlabel="n", taillabel="1"];
+  vehicule -> tournee     [headlabel="n", taillabel="1"];
+  collecte -> tournee     [headlabel="n", taillabel="n", style=dashed];
+}

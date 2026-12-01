@@ -45,3 +45,9 @@ export const changerStatut = (ressource, id, statut) => envoyer('PATCH', `/${res
 // F01 — Prévision de la demande par zone (responsable : Mohamed GUEYE)
 export const previsions = (zoneId, horizon) =>
   appeler(`/previsions?zoneId=${encodeURIComponent(zoneId)}&horizon=${encodeURIComponent(horizon)}`);
+
+// F04 — plus court itinéraire (Dijkstra / A*)
+export const lieuxItineraire = () => appeler('/itineraires/lieux');
+export const reseauRoutier = () => appeler('/itineraires/reseau');
+export const itineraire = (depart, arrivee, critere, algorithme) =>
+  appeler(`/itineraires?${new URLSearchParams({ depart, arrivee, critere, algorithme })}`);

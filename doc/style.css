@@ -1,33 +1,37 @@
-/* Mise en page du dossier : Markdown -> HTML (pandoc) -> PDF (WeasyPrint) */
+/* Mise en page du dossier : Markdown -> HTML (pandoc) -> PDF (WeasyPrint)
+   Objectif : un document facile à lire. Texte assez grand, interligne aéré, couleurs de Revive,
+   tableaux lisibles, schémas encadrés, encadrés « Comment lire ce schéma » (::: lecture dans le Markdown). */
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap");
 
 :root {
-  --encre: #1b1f2e;
-  --texte: #3a4052;
-  --discret: #7a8094;
-  --accent: #5b45d6;
-  --accent-clair: #efecfd;
-  --filet: #e3e5ec;
-  --fond-doux: #f6f7fa;
+  --encre: #17241d;        /* titres */
+  --texte: #2c3a32;        /* texte courant : sombre pour un bon contraste */
+  --discret: #6b7a71;      /* légendes, en-têtes de page */
+  --accent: #286e4b;       /* vert Revive */
+  --accent-vif: #52b788;
+  --accent-clair: #eaf4ee;
+  --filet: #dfe6e1;
+  --fond-doux: #f5f8f6;
+  --alerte: #a86a1d;
 }
 
 @page {
   size: A4;
-  margin: 16mm 16mm 15mm 16mm;
+  margin: 20mm 20mm 18mm 20mm;
   @top-left {
     content: string(titre) " · Dossier de projet";
-    font: 500 7.5pt "Inter", "Helvetica Neue", sans-serif;
-    color: #7a8094;
+    font: 500 8pt "Inter", "Helvetica Neue", sans-serif;
+    color: #6b7a71;
   }
   @top-right {
     content: "M1 MIAGE Apprentissage";
-    font: 500 7.5pt "Inter", "Helvetica Neue", sans-serif;
-    color: #7a8094;
+    font: 500 8pt "Inter", "Helvetica Neue", sans-serif;
+    color: #6b7a71;
   }
-  @bottom-right {
+  @bottom-center {
     content: counter(page) " / " counter(pages);
-    font: 500 7.5pt "Inter", "Helvetica Neue", sans-serif;
-    color: #7a8094;
+    font: 500 8pt "Inter", "Helvetica Neue", sans-serif;
+    color: #6b7a71;
   }
 }
 
@@ -42,8 +46,8 @@ table, pre { overflow: visible !important; }
 
 html {
   font-family: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
-  font-size: 8.6pt;
-  line-height: 1.42;
+  font-size: 10.5pt;
+  line-height: 1.55;
   color: var(--texte);
 }
 
@@ -53,47 +57,40 @@ body {
   max-width: none;
   background: white;
   hyphens: auto;
+  counter-reset: section;
 }
 
 /* ---------- Bloc titre ---------- */
 #title-block-header {
-  margin: 0 0 7mm;
-  padding: 0 0 5mm;
-  border-bottom: 1px solid var(--filet);
+  margin: 0 0 9mm;
+  padding: 10mm 9mm 8mm;
+  border-radius: 4mm;
+  background: var(--accent-clair);
+  border-left: 3mm solid var(--accent);
 }
 
 #title-block-header .title {
   string-set: titre content(); /* repris dans l'en-tête des pages */
   margin: 0;
-  font-size: 30pt;
+  font-size: 34pt;
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.05;
-  color: var(--encre);
-}
-
-#title-block-header .title::after {
-  content: "";
-  display: block;
-  width: 18mm;
-  height: 1.6mm;
-  margin-top: 3.5mm;
-  border-radius: 1mm;
-  background: var(--accent);
+  color: var(--accent);
 }
 
 #title-block-header .subtitle {
   margin: 4mm 0 0;
-  font-size: 11pt;
-  font-weight: 500;
-  color: var(--texte);
+  font-size: 12.5pt;
+  font-weight: 600;
+  color: var(--encre);
 }
 
 #title-block-header .author,
 #title-block-header .date {
   display: inline;
   margin: 0;
-  font-size: 8.5pt;
+  font-size: 9.5pt;
   color: var(--discret);
 }
 
@@ -103,51 +100,119 @@ body {
 
 /* ---------- Titres ---------- */
 h1 {
-  margin: 5mm 0 1.8mm;
-  font-size: 12.5pt;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  margin: 10mm 0 4mm;
+  padding-bottom: 2mm;
+  font-size: 17pt;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
   color: var(--encre);
+  border-bottom: 0.6mm solid var(--accent-vif);
   break-after: avoid;
 }
 
 h1:not(.title)::before {
-  content: counter(section, decimal-leading-zero);
+  content: counter(section);
   counter-increment: section;
-  margin-right: 2.5mm;
-  font-size: 9pt;
+  display: inline-block;
+  min-width: 7.5mm;
+  margin-right: 3mm;
+  padding: 0.5mm 0;
+  border-radius: 1.5mm;
+  background: var(--accent);
+  color: white;
+  font-size: 12pt;
+  font-weight: 700;
+  text-align: center;
+  vertical-align: 0.1em;
+}
+
+/* une feature ou une grande partie : bandeau vert clair */
+h2 {
+  margin: 8mm 0 3.5mm;
+  padding: 2.5mm 4mm;
+  border-radius: 2mm;
+  background: var(--accent-clair);
+  border-left: 1.5mm solid var(--accent);
+  font-size: 13pt;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--encre);
+  break-after: avoid;
+}
+
+h3 {
+  margin: 6mm 0 2.5mm;
+  font-size: 11.5pt;
   font-weight: 700;
   color: var(--accent);
-  vertical-align: 0.15em;
+  break-after: avoid;
 }
 
-body { counter-reset: section; }
+p { margin: 0 0 3mm; orphans: 3; widows: 3; }
 
-h2 {
-  margin: 5mm 0 2mm;
-  font-size: 10.5pt;
-  font-weight: 600;
-  color: var(--encre);
-}
+/* les paragraphes qui commencent par un mot en gras (« Le besoin. ») servent d'intertitres */
+p > strong:first-child { color: var(--accent); }
 
-p { margin: 0 0 1.8mm; }
-
-strong { font-weight: 600; color: var(--encre); }
+strong { font-weight: 650; color: var(--encre); }
 
 em { color: var(--encre); }
 
 a { color: var(--accent); text-decoration: none; hyphens: none; }
 
-ul, ol { margin: 0 0 2.5mm; padding-left: 5mm; }
+ul, ol { margin: 0 0 3.5mm; padding-left: 6mm; }
 
-li { margin-bottom: 0.8mm; }
+li { margin-bottom: 1.5mm; }
 
-li::marker { color: var(--accent); font-weight: 600; }
+li::marker { color: var(--accent); font-weight: 700; }
+
+/* ---------- Encadrés « Comment lire ce schéma » (::: lecture) ---------- */
+.lecture {
+  margin: 0 0 5mm;
+  padding: 3.5mm 4.5mm;
+  border-radius: 2mm;
+  background: var(--fond-doux);
+  border: 1px solid var(--filet);
+  border-left: 1.2mm solid var(--accent-vif);
+  font-size: 9.8pt;
+  break-inside: avoid;
+}
+
+.lecture p:last-child { margin-bottom: 0; }
+
+.lecture::before {
+  content: "Comment lire ce schéma";
+  display: block;
+  margin-bottom: 1.5mm;
+  font-size: 8.5pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+/* ---------- Schémas ---------- */
+figure {
+  margin: 4mm 0 3mm;
+  padding: 4mm;
+  border: 1px solid var(--filet);
+  border-radius: 3mm;
+  text-align: center;
+  break-inside: avoid;
+}
+
+figure img { max-width: 100%; height: auto; }
+
+figcaption {
+  margin-top: 2.5mm;
+  font-size: 9pt;
+  font-style: italic;
+  color: var(--discret);
+}
 
 /* ---------- Code ---------- */
 code {
   font-family: "JetBrains Mono", Menlo, monospace;
-  font-size: 0.86em;
+  font-size: 0.85em;
   padding: 0.1em 0.35em;
   border-radius: 1mm;
   background: var(--fond-doux);
@@ -155,18 +220,19 @@ code {
 }
 
 pre {
-  margin: 2mm 0 3.5mm;
-  padding: 3.5mm 4mm;
+  margin: 3mm 0 4.5mm;
+  padding: 4mm 5mm;
   border-radius: 2mm;
   background: var(--accent-clair);
   break-inside: avoid;
+  white-space: pre-wrap;
 }
 
 pre code {
   padding: 0;
   background: none;
-  font-size: 8pt;
-  line-height: 1.45;
+  font-size: 9pt;
+  line-height: 1.5;
   color: var(--accent);
   font-weight: 500;
 }
@@ -174,10 +240,10 @@ pre code {
 /* ---------- Tableaux ---------- */
 table {
   width: 100%;
-  margin: 2mm 0 4mm;
+  margin: 3mm 0 5mm;
   border-collapse: collapse;
-  font-size: 7.9pt;
-  line-height: 1.35;
+  font-size: 9.3pt;
+  line-height: 1.45;
   break-inside: auto;
 }
 
@@ -187,32 +253,32 @@ tr { break-inside: avoid; }
 
 th {
   hyphens: none;
-  padding: 1.5mm 2mm;
+  padding: 2mm 2.5mm;
   text-align: left;
-  font-size: 7.2pt;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--discret);
-  border-bottom: 1.5px solid var(--encre);
+  font-size: 9pt;
+  font-weight: 700;
+  color: var(--encre);
+  background: var(--accent-clair);
+  border-bottom: 0.5mm solid var(--accent);
 }
 
 td {
-  padding: 1.1mm 2mm;
+  padding: 1.8mm 2.5mm;
   vertical-align: top;
   border-bottom: 1px solid var(--filet);
 }
 
-td:first-child { font-weight: 500; color: var(--encre); }
+tbody tr:nth-child(even) td { background: var(--fond-doux); }
+
+td:first-child { font-weight: 600; color: var(--encre); }
 
 td code { white-space: nowrap; }
 
-td em { color: var(--accent); font-style: normal; font-weight: 500; }
-
+td em { color: var(--discret); font-style: italic; }
 
 /* ---------- Graphe en araignée « part IA / part humaine » ---------- */
 img.araignee, .araignee { display: block; width: 100%; height: auto; margin: 1mm 0 2mm; }
 p:has(> img.araignee) { margin: 0; break-inside: avoid; }
 
-/* l'annexe commence sur sa propre page, après les 4 pages du dossier */
-#annexe-part-ia { break-before: page; }
+/* grandes parties sur une nouvelle page */
+#livraison, #annexe-part-ia { break-before: page; }

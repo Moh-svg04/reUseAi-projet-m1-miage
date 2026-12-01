@@ -1,0 +1,23 @@
+// F01 : diagramme de classes UML : les classes de l'algorithme. Régénérer : dot -Tsvg f01-classes.dot -o f01-classes.svg
+digraph classes {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.3, ranksep=0.5, bgcolor="white", pad=0.2];
+  node  [shape=plain, fontname="Helvetica", fontsize=12];
+  edge  [fontname="Helvetica", fontsize=9, color="#5a6b60", fontcolor="#5a6b60", arrowsize=0.8];
+
+  service [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5a6b60"><tr><td bgcolor="#e9f4ec"><b>PrevisionService</b></td></tr><tr><td align="left">+ prevoir(zone, horizon)<br align="left"/></td></tr></table>>];
+  construction [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5a6b60"><tr><td bgcolor="#e9f4ec"><b>ConstructionSeries</b></td></tr><tr><td align="left">+ construire(besoins)<br align="left"/></td></tr></table>>];
+  previseur [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#286e4b"><tr><td bgcolor="#286e4b"><font color="white"><i>«interface»</i><br/><b>Previseur</b></font></td></tr><tr><td align="left">+ prevoir(serie, horizon)<br align="left"/></td></tr></table>>];
+  regression [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5a6b60"><tr><td bgcolor="#e9f4ec"><b>RegressionLineaire</b></td></tr><tr><td align="left">+ coefficients(serie)<br align="left"/>+ prevoir(serie, horizon)<br align="left"/></td></tr></table>>];
+  moyenne [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5a6b60"><tr><td bgcolor="#e9f4ec"><b>MoyenneMobile</b></td></tr><tr><td align="left">- fenetre : int = 4<br align="left"/>+ prevoir(serie, horizon)<br align="left"/></td></tr></table>>];
+  gauss [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5a6b60"><tr><td bgcolor="#e9f4ec"><b>SystemeLineaire</b></td></tr><tr><td align="left">+ resoudre(A, b)<br align="left"/></td></tr></table>>];
+  evaluateur [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5a6b60"><tr><td bgcolor="#e9f4ec"><b>EvaluateurTemporel</b></td></tr><tr><td align="left">+ evaluer(serie, modele, baseline)<br align="left"/></td></tr></table>>];
+  metriques [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5a6b60"><tr><td bgcolor="#e9f4ec"><b>Metriques</b></td></tr><tr><td align="left">+ mae(reel, prevu)<br align="left"/>+ rmse(reel, prevu)<br align="left"/></td></tr></table>>];
+
+  previseur -> regression [style=dashed, dir=back, arrowtail=onormal, arrowhead=none, label=" implémente"];
+  previseur -> moyenne    [style=dashed, dir=back, arrowtail=onormal, arrowhead=none, label=" implémente"];
+  service -> construction [arrowhead=vee, label=" utilise"];
+  service -> previseur    [arrowhead=vee, label=" utilise"];
+  service -> evaluateur   [arrowhead=vee, label=" utilise"];
+  regression -> gauss     [arrowhead=vee, label=" utilise"];
+  evaluateur -> metriques [arrowhead=vee, label=" utilise"];
+}

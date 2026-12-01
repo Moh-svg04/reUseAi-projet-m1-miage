@@ -1,0 +1,14 @@
+// F03 : les pièces de l'algorithme, version simple. Régénérer : dot -Tsvg f03-pieces.dot -o f03-pieces.svg
+digraph pieces {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.4, ranksep=0.55, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=15, color="#7b857e", fillcolor="#e9f4ec", penwidth=1.2, margin="0.2,0.12"];
+  edge  [fontname="Helvetica", fontsize=13, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+  chef  [label=<<b>Le chef d'orchestre</b><br/><font point-size="11" color="#d6ebdd">RegroupementService</font>>, fillcolor="#286e4b", fontcolor="white", color="#286e4b"];
+  param [label=<<b>Les réglages</b><br/>rayon 1,5 km, 2 points minimum<br/><font point-size="11" color="#5a6b60">ParametresDbscan</font>>, fillcolor="#fff1e5"];
+  algo  [label=<<b>Forme les zones</b><br/>cherche les voisins,<br/>étend de proche en proche<br/><font point-size="11" color="#5a6b60">AlgorithmeDbscan</font>>];
+  res   [label=<<b>Le résultat</b><br/>zones n° 1, n° 2… + points isolés<br/><font point-size="11" color="#5a6b60">ResultatRegroupement, GroupeCollectes</font>>];
+  chef -> param [label=" applique"];
+  chef -> algo  [label=" lance"];
+  algo -> res   [label=" produit"];
+  { rank=same; param; algo; }
+}

@@ -1,6 +1,6 @@
 ---
 title: "Revive"
-subtitle: "Dossier de projet — M1 MIAGE Apprentissage — v0.1.0"
+subtitle: "Dossier de projet — M1 MIAGE Apprentissage — v0.1.0 (à jour du 01/12/2026)"
 author:
   - Jorys KANCEL, SALEKHA FALL, SARAH METREF, CAMILIA SABA, MOHAMED GUEYE
 date: 1er décembre 2026

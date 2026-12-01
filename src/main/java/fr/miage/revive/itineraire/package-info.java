@@ -1,16 +1,15 @@
 /**
- * F04 — Calcul du plus court itinéraire entre deux lieux (Dijkstra / A*).
- * <p>
- * Module réservé à cette feature. À créer ici, en architecture hexagonale :
- * {@code domain/} (modèle et algorithme en Java pur), {@code application/port/in|out}, {@code application/service/},
- * {@code adapter/in/web/} (endpoints sous {@code /api/v1/itineraires}), {@code adapter/out/persistence/} et {@code config/}.
- * <p>
- * Données du socle commun, à lire UNIQUEMENT par ses ports d'entrée (fr.miage.revive.socle.application.port.in) :
+ * F04 — Calcul du plus court itinéraire entre deux lieux (Dijkstra / A*) sur le réseau routier OpenStreetMap.
  * <ul>
- *   <li>ConsulterReferentiel (dépôts)</li>
- *   <li>GererCollectes, GererAssociations (lieux à relier)</li>
+ *   <li>{@code domain/} : graphe routier, Dijkstra et A* (Java pur) ;</li>
+ *   <li>{@code application/} : port d'entrée {@code CalculerItineraire} (utilisable par F06, F11, F15),
+ *       port de sortie {@code ReseauRoutierRepository}, service ;</li>
+ *   <li>{@code adapter/in/web/} : endpoints sous {@code /api/v1/itineraires} ;</li>
+ *   <li>{@code adapter/out/persistence/} : tables {@code noeud_routier} et {@code troncon_routier} ;</li>
+ *   <li>{@code config/} : assemblage Spring.</li>
  * </ul>
- * Migrations réservées : {@code V104__f04_<nom>.sql}, puis {@code V104_1__…}, {@code V104_2__…}
- * Fiche : doc/features/F04-itineraire.md
+ * Données du socle lues UNIQUEMENT par ses ports d'entrée : ConsulterReferentiel (dépôts), GererCollectes,
+ * GererAssociations. Migration : {@code V104__f04_reseau_routier.sql}. Données : générées par
+ * {@code outils/f04-reseau-routier/importer_reseau_osm.py}. Fiche : doc/features/v0.1.0-F04-itineraire.md
  */
 package fr.miage.revive.itineraire;

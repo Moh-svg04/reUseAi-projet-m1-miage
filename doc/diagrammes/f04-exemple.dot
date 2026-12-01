@@ -1,0 +1,12 @@
+// F04 : le petit réseau de l'exemple (aussi utilisé dans les tests). Régénérer : neato -Tsvg f04-exemple.dot -o f04-exemple.svg
+digraph exemple {
+  graph [fontname="Helvetica", bgcolor="white", pad=0.3];
+  node  [shape=circle, style=filled, fillcolor="#e9f4ec", color="#286e4b", fontname="Helvetica", fontsize=16, width=0.5, fixedsize=true];
+  edge  [fontname="Helvetica", fontsize=12, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+  A [pos="0,0!"]; B [pos="2.2,1.4!"]; C [pos="4.4,0!"]; D [pos="4.4,-1.6!"]; E [pos="6.6,1.4!", fillcolor="#eeeeee", color="#9aa59d"];
+  A -> B [dir=both, label="450 m · 81 s"];
+  B -> C [dir=both, label="450 m · 81 s"];
+  A -> C [dir=both, label="1 024 m · 53 s\n(grand axe 70 km/h)", color="#286e4b", penwidth=2];
+  C -> D [label="489 m · 59 s\nsens unique"];
+  Elab [shape=plaintext, label="isolé", pos="6.6,0.85!", style="", fontsize=12, fontcolor="#7b857e"];
+}

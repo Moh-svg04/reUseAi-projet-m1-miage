@@ -1,6 +1,6 @@
 # Compile le dossier en PDF : Markdown -> HTML (pandoc) -> PDF (WeasyPrint), mise en page dans style.css
 # Prérequis : pandoc et weasyprint (pip install weasyprint)
-PANDOC_OPTS = --standalone --css=style.css --pdf-engine=weasyprint -V document-css=false -M lang=fr
+PANDOC_OPTS = --standalone --toc --toc-depth=2 -V toc-title="Sommaire" --css=style.css --pdf-engine=weasyprint -V document-css=false -M lang=fr
 
 dossier.pdf: dossier.md style.css part-ia.svg
 	pandoc dossier.md -o $@ $(PANDOC_OPTS)

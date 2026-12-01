@@ -15,3 +15,57 @@ a.btn-primary,a.run-btn{display:inline-block;text-decoration:none}
 .puces-features{display:flex;flex-wrap:wrap;gap:8px}
 .puce-feature{padding:9px 12px;border-radius:10px;border:1px dashed #cfd8d1;color:#8a958d;font-size:11px;font-weight:700;text-decoration:none;background:#fff}
 .puce-feature.branchee{border-style:solid;border-color:#9fc9ad;color:#286e4b;background:#eaf3ec}
+
+/* ---------- F05 : plan de chargement ---------- */
+.f05-intro,.f05-panel,.f05-result-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.f05-intro{padding:18px 20px;margin:0 0 16px}
+.f05-intro p{max-width:850px;margin:12px 0 0;color:#6f7c73;font-size:12px;line-height:1.7}
+.f05-selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.f05-panel{padding:18px}
+.f05-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.f05-panel-heading .eyebrow{margin:0 0 5px}
+.f05-panel-heading h2,.f05-section-title{font:700 17px Manrope;margin:0}
+.f05-panel-hint{font-size:11px;line-height:1.6;color:var(--muted);margin:8px 0 13px}
+.f05-choice-list{display:grid;gap:8px;max-height:350px;overflow:auto}
+.f05-choice{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fcfdfb;cursor:pointer;transition:border-color .15s,background .15s}
+.f05-choice:hover{border-color:#b8d3bf;background:#f6faf6}
+.f05-choice:has(input:checked){border-color:#a9cdb2;background:#f3f8f3}
+.f05-choice input{width:16px;height:16px;accent-color:var(--green);flex:none}
+.f05-choice-copy{min-width:0;display:grid;gap:3px}
+.f05-choice-copy strong{font-size:12px;font-weight:600;overflow-wrap:anywhere}
+.f05-choice-copy small{font-size:10px;color:var(--muted)}
+.f05-panel .empty-card{padding:14px;margin:0}
+.f05-actions{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:14px 0 8px;padding:13px 16px;background:#fff;border:1px solid var(--line);border-radius:12px}
+.f05-actions .f05-panel-hint{margin:0}
+.f05-actions .btn-primary:disabled{opacity:.55;cursor:not-allowed}
+.f05-message{min-height:0;margin:0;color:var(--muted);font-size:12px}
+.f05-message:not(:empty){margin:12px 0;padding:11px 14px;border-radius:9px;background:#f3f6f3}
+.f05-message.f05-success{background:#eaf3ec;color:#286e4b}
+.f05-message.f05-error{background:#fdecec;color:#9b2c2c}
+.f05-results{display:grid;gap:13px;margin-top:14px}
+.f05-result-card{padding:18px}
+.f05-result-title{font:700 18px Manrope;margin:0 0 14px}
+.f05-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.f05-stats .stat-card{box-shadow:none;padding:13px 15px}
+.f05-stats .stat-card p{margin:0 0 5px}
+.f05-stats .stat-card strong{font-size:22px}
+.f05-stat-green{border-top:3px solid #50a26f}
+.f05-stat-blue{border-top:3px solid #5b8fbd}
+.f05-stat-orange{border-top:3px solid #d99a52}
+.f05-stat-purple{border-top:3px solid #9273bf}
+.f05-section-title{margin:0 0 14px}
+.f05-vehicle-result{padding:14px 0;border-top:1px solid var(--line)}
+.f05-vehicle-result h4{font:700 13px Manrope;margin:0 0 12px}
+.f05-capacity{margin:10px 0}
+.f05-capacity-label{display:flex;justify-content:space-between;gap:12px;font-size:11px}
+.f05-capacity-label span{color:var(--muted)}
+.f05-capacity-label strong{font-weight:600;text-align:right}
+.f05-capacity progress{display:block;width:100%;height:8px;margin-top:7px;overflow:hidden;border:0;border-radius:9px;background:#edf1ed;accent-color:var(--green)}
+.f05-capacity progress::-webkit-progress-bar{background:#edf1ed;border-radius:9px}
+.f05-capacity progress::-webkit-progress-value{background:#50a26f;border-radius:9px}
+.f05-capacity progress::-moz-progress-bar{background:#50a26f;border-radius:9px}
+.f05-assigned-lots,.f05-unassigned ul{margin:12px 0 0;padding-left:20px;color:#66736a;font-size:11px;line-height:1.8}
+.f05-unassigned{border-color:#f0d7b8}
+.f05-unassigned p{font-size:12px;color:#7b6a57}
+@media(max-width:900px){.f05-selectors{grid-template-columns:1fr}}
+@media(max-width:780px){.f05-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.f05-actions{align-items:flex-start;flex-direction:column}.f05-actions .btn-primary{width:100%}.f05-panel-heading{align-items:flex-start;flex-direction:column}}

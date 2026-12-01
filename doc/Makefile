@@ -5,6 +5,10 @@ PANDOC_OPTS = --standalone --css=style.css --pdf-engine=weasyprint -V document-c
 dossier.pdf: dossier.md style.css part-ia.svg
 	pandoc dossier.md -o $@ $(PANDOC_OPTS)
 
+# schémas UML (sources Graphviz dans diagrammes/) : make -C doc diagrammes — nécessite Graphviz (dot)
+diagrammes:
+	for f in diagrammes/*.dot; do dot -Tsvg $$f -o $${f%.dot}.svg; done
+
 # graphe en araignée « part IA / part humaine », généré depuis part-ia.json
 part-ia.svg: part-ia.json outils/araignee.py
 	python3 outils/araignee.py part-ia.json $@

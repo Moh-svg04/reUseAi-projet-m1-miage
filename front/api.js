@@ -42,3 +42,6 @@ export const changerStatut = (ressource, id, statut) => envoyer('PATCH', `/${res
 // ---------- features ----------
 // Chaque feature ajoute ici SES fonctions d'appel, dans un bloc commenté « Fnn », par exemple :
 // export const regroupements = (parametres) => envoyer('POST', '/regroupements', parametres);
+// F01 — Prévision de la demande par zone (responsable : Mohamed GUEYE)
+export const previsions = (zoneId, horizon) =>
+  appeler(`/previsions?zoneId=${encodeURIComponent(zoneId)}&horizon=${encodeURIComponent(horizon)}`);

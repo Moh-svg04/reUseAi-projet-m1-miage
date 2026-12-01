@@ -1,0 +1,17 @@
+// F01 : diagramme de classes UML : les données manipulées. Régénérer : dot -Tsvg f01-donnees.dot -o f01-donnees.svg
+digraph classes {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.3, ranksep=0.5, bgcolor="white", pad=0.2];
+  node  [shape=plain, fontname="Helvetica", fontsize=12];
+  edge  [fontname="Helvetica", fontsize=9, color="#5a6b60", fontcolor="#5a6b60", arrowsize=0.8];
+
+  serie [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5a6b60"><tr><td bgcolor="#eef3fa"><b>SerieHebdomadaire</b></td></tr><tr><td align="left">zone, catégorie<br align="left"/>premierLundi<br align="left"/>quantites : List&lt;Double&gt;<br align="left"/></td></tr></table>>];
+  prevision [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5a6b60"><tr><td bgcolor="#eef3fa"><b>PrevisionCategorie</b></td></tr><tr><td align="left">catégorie<br align="left"/>methode : MethodePrevision<br align="left"/></td></tr></table>>];
+  semaine [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5a6b60"><tr><td bgcolor="#eef3fa"><b>SemainePrevue</b></td></tr><tr><td align="left">lundi, quantite ≥ 0<br align="left"/></td></tr></table>>];
+  evaluation [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5a6b60"><tr><td bgcolor="#eef3fa"><b>Evaluation</b></td></tr><tr><td align="left">maeModele, maeBaseline<br align="left"/>modeleMeilleurQueBaseline()<br align="left"/></td></tr></table>>];
+  methode [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4" color="#5a6b60"><tr><td bgcolor="#eef3fa"><i>«énumération»</i><br/><b>MethodePrevision</b></td></tr><tr><td align="left">REGRESSION<br align="left"/>BASELINE<br align="left"/>REPLI_AUTRES_ZONES<br align="left"/></td></tr></table>>];
+
+  serie -> prevision      [arrowhead=vee, style=dashed, label=" sert à calculer"];
+  prevision -> semaine    [arrowtail=diamond, dir=back, arrowhead=none, headlabel="1..12 "];
+  prevision -> evaluation [arrowtail=diamond, dir=back, arrowhead=none, headlabel="0..1 "];
+  prevision -> methode    [arrowhead=vee, label=" utilise"];
+}

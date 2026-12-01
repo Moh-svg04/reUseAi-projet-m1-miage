@@ -7,7 +7,7 @@
 // L'écran n'appelle le back que via ../api.js (ajouter ses fonctions dans le bloc « features » d'api.js).
 
 export const FEATURES = [
-  { id: 'F01', nom: 'Prévision de la demande par zone', algorithme: 'Régression / séries temporelles', responsable: '', ecran: null },
+  { id: 'F01', nom: 'Prévision de la demande par zone', algorithme: 'Régression / séries temporelles', responsable: 'Mohamed GUEYE', ecran: () => import('./f01-prevision.js') },
   { id: 'F02', nom: 'Correspondance entre objets disponibles et demandes', algorithme: 'Algorithme hongrois', responsable: '', ecran: null },
   { id: 'F03', nom: 'Regroupement géographique des collectes', algorithme: 'DBSCAN', responsable: '', ecran: null },
   { id: 'F04', nom: 'Calcul du plus court itinéraire entre deux lieux', algorithme: 'Dijkstra / A*', responsable: '', ecran: null },

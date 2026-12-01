@@ -51,3 +51,13 @@ export const lieuxItineraire = () => appeler('/itineraires/lieux');
 export const reseauRoutier = () => appeler('/itineraires/reseau');
 export const itineraire = (depart, arrivee, critere, algorithme) =>
   appeler(`/itineraires?${new URLSearchParams({ depart, arrivee, critere, algorithme })}`);
+
+// F05 - Chargement des vehicules
+export const genererChargement = (donnees) =>
+    envoyer('POST', '/chargements', donnees);
+
+export const listerChargements = () =>
+    lire('/chargements');
+
+export const trouverChargement = (id) =>
+    lire(`/chargements/${id}`);

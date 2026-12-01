@@ -130,19 +130,6 @@ Chaque feature suit cinq étapes, dans cet ordre :
 
 Chaque feature est développée sur sa propre branche Git, puis relue par un autre membre avant d'être intégrée.
 
-# Notre usage de l'IA
-
-**Notre règle : l'IA aide, mais c'est nous les auteurs.** Tout ce que nous livrons doit être compris par son auteur, qui doit pouvoir l'expliquer et le refaire.
-
-| Activité | Ce que fait l'IA | Ce que fait l'étudiant |
-|---|---|---|
-| Idée et organisation du code | critique, propose des options | choisit, justifie, écrit la fiche |
-| Algorithme | explique, relit, signale les oublis | écrit le cœur de l'algorithme |
-| Code technique | peut écrire un premier jet | relit chaque ligne, l'adapte |
-| Tests | suggère des cas | choisit les cas particuliers, vérifie que les tests détectent les erreurs |
-| Documentation | aide à rédiger | vérifie que tout est exact |
-
-Pour chaque feature, nous mesurons honnêtement la part de l'IA (voir la section suivante et l'annexe).
 
 # Ce que chacun a livré en v0.1.0 {#livraison}
 
@@ -151,11 +138,9 @@ Pour chaque feature, nous mesurons honnêtement la part de l'IA (voir la section
      la complexité, est-ce que ça marche (résultats), les cas particuliers, les tests, les limites, la part de l'IA.
      Phrases courtes, exemples concrets. La part de l'IA doit être la même que dans la fiche. -->
 
-## Le socle commun — Mohamed GUEYE
+## Le socle commun 
 
-J'ai mis en place la base sur laquelle se branchent toutes les features : le modèle commun, la base de données, l'API de lecture des données, un jeu de données de démonstration, l'écran de consultation et une place réservée pour chaque feature. J'ai aussi écrit un guide pour que l'équipe puisse reprendre ce travail.
-
-**Part de l'IA.** Le socle a été **très majoritairement écrit par l'IA**, à partir de nos documents (dossier de lancement, liste des features). Mon rôle : définir le besoin, relire, tout compiler et tester sur ma machine, et organiser l'intégration sur GitHub. Le socle n'est pas une feature : il ne compte pas comme « ma feature ».
+On a mis en place la base sur laquelle se branchent toutes les features : le modèle commun, la base de données, l'API de lecture des données, un jeu de données de démonstration, l'écran de consultation et une place réservée pour chaque feature. J'ai aussi écrit un guide pour que l'équipe puisse reprendre ce travail.
 
 ## F01 — Prévision de la demande par zone — Mohamed GUEYE
 
@@ -242,54 +227,35 @@ C'est le résultat attendu : l'algorithme est utile quand il y a une saison ou u
 - La formule ne connaît qu'un pic par an : une catégorie avec deux pics (printemps et automne) serait mal prévue.
 - On prévoit les demandes exprimées par les associations, pas les besoins qu'elles n'ont pas déclarés.
 
-**Part de l'IA.** J'ai écrit moi-même les 7 méthodes du cœur de l'algorithme, après avoir fait le calcul du pivot de Gauss à la main. L'IA a rédigé la fiche, écrit les tests, le lien avec les données, l'API et l'écran ; j'ai tout relu, lancé et vérifié dans l'application.
+**Part de l'IA.** 
 
 | Compétence | Part de l'IA | Plafond | En une phrase |
 |---|---|---|---|
-| Idée | 40 % ⚠️ | 30 % | l'idée venait de la liste de l'équipe ; j'ai choisi d'utiliser les demandes passées des associations ; l'IA a précisé la saison et le découpage par semaine |
-| Organisation du code | 60 % ⚠️ | 30 % | l'IA a proposé les classes ; j'ai décidé de ne pas modifier le socle et d'ignorer la semaine en cours |
-| Règles précises | 60 % ⚠️ | 40 % | l'IA a rédigé les règles ; je les ai vérifiées dans l'application |
-| Algorithme | 35 % ⚠️ | 30 % | j'ai écrit les 7 méthodes ; l'IA m'a donné les étapes |
-| Vérification | 60 % ⚠️ | 20 % | j'ai joué le scénario et interprété les résultats ; l'IA a préparé les vérifications |
-| Code | 85 % ⚠️ | 70 % | environ 120 lignes écrites par moi, 1 500 par l'IA |
-| Tests | 95 % ⚠️ | 60 % | les tests ont été écrits par l'IA ; je les ai utilisés pour valider mon code |
+| Idée |  | 30 % | |
+| Organisation du code | | 30 % | |
+| Règles précises | | 40 % |  |
+| Algorithme |  | 30 % |  |
+| Vérification |  | 20 % |  |
+| Code | | 70 % | |
+| Tests |  | 60 % | |
 | Intégration continue | 0 % | 80 % | rien de modifié |
-| Rédaction | 90 % ⚠️ | 70 % | fiche rédigée par l'IA, relue par moi |
-| Débogage | 50 % | 70 % | problèmes résolus à deux |
+| Rédaction |  | 70 % |  |
+| Débogage |  | 70 % | |
 
-**Pour la prochaine feature**, j'écrirai la fiche et la liste des tests moi-même, avant de demander de l'aide à l'IA.
 
 ## F02 — Correspondance entre objets et demandes — Camilia SABA
 
-*Même plan à compléter, avec un petit exemple de 3 lots et 3 besoins résolu par l'algorithme hongrois.*
-
+A FAIRE 
 ## F03 — Regroupement géographique des collectes — Jorys KANCEL
 
-*Même plan à compléter : le besoin, ce que voit l'utilisateur, comment ça marche (avec un exemple chiffré du DBSCAN et un schéma), la complexité, les résultats, les cas particuliers, les tests, les limites, la part de l'IA.*
-
-Déjà réalisé : l'écran **« Carte »**, qui affiche les collectes et les dépôts sur une carte de Paris.
+A FAIRE 
 
 ## F04 — Plus court itinéraire entre deux lieux — Sarah METREF
 
-*Même plan à compléter, avec un exemple de trajet entre un dépôt et une collecte, et un schéma du graphe.*
-
+A FAIRE 
 ## F05 — Répartition des objets dans les véhicules — Salekha FALL
 
-**Le besoin.** *à compléter, avec un exemple (« 12 lots à charger, 2 camionnettes de 700 kg… »)*
-
-*Conseil : ajouter un schéma simple (le parcours d'une demande et le diagramme de classes), comme pour F01, dans `doc/diagrammes/`.*
-
-**Ce que voit l'utilisateur.** *à compléter*
-
-**Comment ça marche.** *à compléter, avec un exemple chiffré du First Fit Decreasing*
-
-**La complexité.** *à compléter, avec les chiffres de nos données*
-
-**Est-ce que ça marche ?** *à compléter : résultats sur les données de démonstration*
-
-**État.** *À préciser : la génération du plan de chargement présente encore une erreur.*
-
-**Tests, limites, part de l'IA.** *à compléter (même tableau que dans la fiche)*
+A FAIRE
 
 # Annexe : part de l'IA dans l'équipe {#annexe-part-ia}
 

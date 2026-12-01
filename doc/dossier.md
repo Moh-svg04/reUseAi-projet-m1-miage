@@ -229,19 +229,18 @@ C'est le résultat attendu : l'algorithme est utile quand il y a une saison ou u
 
 **Part de l'IA.** 
 
-| Compétence | Part de l'IA | Plafond | En une phrase |
+| Compétence | Part IA | Plafond | Commentaire |
 |---|---|---|---|
-| Idée |  | 30 % | |
-| Organisation du code | | 30 % | |
-| Règles précises | | 40 % |  |
-| Algorithme |  | 30 % |  |
-| Vérification |  | 20 % |  |
-| Code | | 70 % | |
-| Tests |  | 60 % | |
-| Intégration continue | 0 % | 80 % | rien de modifié |
-| Rédaction |  | 70 % |  |
-| Débogage |  | 70 % | |
-
+| Idéation | 30 % | 30 % | L'idée, l'approche (régression comparée à une baseline), la mesure et les cas limites viennent de la proposition de l'équipe. J'ai décidé d'utiliser les besoins du socle comme historique. L'IA a proposé la modélisation de la saison par sinus et cosinus. |
+| Conception | 25 %  | 30 % |Respect de l'architecture hexagonale proposé par le template du prof. L'IA m'a proposé plusieurs design patterns avec les pour et les contre et j'ai choisi le pattern Strategy.  |
+| Spécification | 40 %  | 40 % | Critères d'acceptation rédigés avec l'aide de l'IA, puis relus, ajustés et validés selon les règles et cas limites de F01. |
+| Algorithmique | 25% | 30 % | Ce sont des algorithme que j'ai eu a mettre en place lors de ma licence en informatique l'IA a  surtout servi a passer de pseudo code / python -> java  |
+| Validation | 30 % | 20 % | iantScénario joué de bout en bout et vérifications effectuées ; l'IA a aidé à structurer les jeux de test et contrôles. |
+| Code | 75 %  | 70 % |  |
+| Tests | 55 %  | 60 % | Les cas de test ont été définis par moi-même pour identifier les potentielles failles et les limites du code ; exécution et relecture assurées (avec appui de l'IA pour la rédaction/mise en forme)  |
+| CI/CD | 0 % | 80 % | pas de changement |
+| Rédaction | 70 % | 70 % | l'IA a beaucoup aidé à la rédaction notamment de la java doc des commentaires de codes pour faciliter la relecture par mes collègues  |
+| Débogage | 60 % | 70 % | import manquant signalé par l'IA ; builds, échecs et lancement diagnostiqués par moi même  |
 
 ## F02 — Correspondance entre objets et demandes — Camilia SABA
 
@@ -261,6 +260,4 @@ A FAIRE
 
 ![](part-ia.svg){.araignee}
 
-Ce graphique résume la part de l'IA pour toute l'équipe, compétence par compétence. Les valeurs sont dans `doc/part-ia.json` et sont mises à jour à chaque livraison.
 
-**Ce que nous avons appris en v0.1.0.** Pour livrer le socle et F01 à temps, nous avons dépassé nos plafonds sur plusieurs compétences, surtout l'idée, les tests et la rédaction. Pour la v0.2.0, chaque auteur écrira sa fiche et sa liste de tests avant toute aide de l'IA, et écrira son algorithme à partir du seul principe.

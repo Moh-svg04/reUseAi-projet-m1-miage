@@ -327,20 +327,20 @@ Après validation, les 4 lots passent « affecté ». Aucun besoin n'est entièr
 - Une catégorie ne peut pas en remplacer une autre (du linge pour des vêtements) : piste d'amélioration.
 - La taille du lot n'entre pas dans le coût : un petit lot peut aller à une grosse demande.
 
-**Part de l'IA.** Plusieurs compétences dépassent le plafond de l'équipe. C'est déclaré ici et détaillé dans la fiche de la feature.
+**Part de l'IA.** 
 
 | Compétence | Part IA | Plafond | Commentaire |
 |--------------|---------|---------|----------------------------------------------------|
-| Idéation | 50 % ⚠️ | 30 % | L'IA a posé les questions et proposé des options ; j'ai choisi. Mes idées : catégories substituables (gardées pour plus tard), retirer l'écart de quantité, ajouter la date limite, afficher les lots non attribués. |
-| Conception | 50 % ⚠️ | 30 % | Mes premières décisions ont souvent suivi l'IA. Les suivantes sont mes choix : table des lots non attribués, distance fixe de 20 km, délai relatif, méthode par étapes, tableau et carte. Les classes ont été dessinées par l'IA. |
-| Spécification | 45 % ⚠️ | 40 % | J'ai écrit les critères d'acceptation, corrigés à la marge, et choisi le comportement dans les cas limites. |
-| Algorithmique | 75 % ⚠️ | 30 % | J'ai déroulé à la main la méthode simple et l'optimale (13 contre 7), choisi la méthode par étapes et écrit l'étape 1. L'IA a écrit les étapes suivantes et l'assemblage, à ma demande. |
-| Validation | 30 % ⚠️ | 20 % | Fiche validée par un membre de l'équipe ; scénario joué dans l'application. |
-| Code | 95 % ⚠️ | 70 % | Premier jet de l'IA (base de données, serveur, API, écran, carte), relu par moi. |
-| Tests | 80 % ⚠️ | 60 % | Tests écrits par l'IA. Les cas limites et l'exemple 3×3 viennent de moi ; j'ai vérifié qu'un test échoue quand on casse l'algorithme. |
+| Idéation | 50 %  | 30 % | L'IA a posé les questions et proposé des options ; j'ai choisi. Mes idées : catégories substituables (gardées pour plus tard), retirer l'écart de quantité, ajouter la date limite, afficher les lots non attribués. |
+| Conception | 50 %  | 30 % | Mes premières décisions ont souvent suivi l'IA. Les suivantes sont mes choix : table des lots non attribués, distance fixe de 20 km, délai relatif, méthode par étapes, tableau et carte. Les classes ont été dessinées par l'IA. |
+| Spécification | 45 %  | 40 % | J'ai écrit les critères d'acceptation, corrigés à la marge, et choisi le comportement dans les cas limites. |
+| Algorithmique | 75 %  | 30 % | J'ai déroulé à la main la méthode simple et l'optimale (13 contre 7), choisi la méthode par étapes et écrit l'étape 1. L'IA a écrit les étapes suivantes et l'assemblage, à ma demande. |
+| Validation | 30 %  | 20 % | Fiche validée par un membre de l'équipe ; scénario joué dans l'application. |
+| Code | 95 %  | 70 % | Premier jet de l'IA (base de données, serveur, API, écran, carte), relu par moi. |
+| Tests | 80 %  | 60 % | Tests écrits par l'IA. Les cas limites et l'exemple 3×3 viennent de moi ; j'ai vérifié qu'un test échoue quand on casse l'algorithme. |
 | CI/CD | 0 % | 80 % | pas de changement |
-| Rédaction | 85 % ⚠️ | 70 % | Fiche et section rédigées par l'IA à partir de mes décisions et formulations. |
-| Débogage | 80 % ⚠️ | 70 % | L'IA a corrigé mon premier essai de l'étape 1, puis j'ai écrit la partie sur les colonnes. |
+| Rédaction | 85 %  | 70 % | Fiche et section rédigées par l'IA à partir de mes décisions et formulations. |
+| Débogage | 80 %  | 70 % | L'IA a corrigé mon premier essai de l'étape 1, puis j'ai écrit la partie sur les colonnes. |
 
 ## F03 — Regroupement géographique des collectes — Jorys KANCEL
 
@@ -542,16 +542,16 @@ Trois constats. La route réelle est 28 % plus longue que la ligne droite : c'es
 
 | Compétence | Part IA | Plafond | Commentaire |
 |--------------|---------|---------|----------------------------------------------------|
-| Idéation | 40 % ⚠️ | 30 % | Le choix d'OpenStreetMap et la reprise de mon projet de licence (graphe, rattachement au plus proche) viennent de moi. L'IA a signalé le piège d'un graphe où tous les lieux sont reliés entre eux. |
-| Conception | 85 % ⚠️ | 30 % | Architecture proposée par l'IA sur le modèle du socle et de F01. |
-| Spécification | 90 % ⚠️ | 40 % | Critères d'acceptation rédigés par l'IA, relus par moi. |
-| Algorithmique | 95 % ⚠️ | 30 % | Dijkstra et A\* écrits par l'IA, à partir du principe de mon Dijkstra de licence, avec la file de priorité en plus. |
-| Validation | 60 % ⚠️ | 20 % | Build, import réel et scénario joué de bout en bout sur ma machine. |
-| Code | 100 % ⚠️ | 70 % | Écrit par l'IA. |
-| Tests | 100 % ⚠️ | 60 % | Écrits par l'IA. |
+| Idéation | 40 %  | 30 % | Le choix d'OpenStreetMap et la reprise de mon projet de licence (graphe, rattachement au plus proche) viennent de moi. L'IA a signalé le piège d'un graphe où tous les lieux sont reliés entre eux. |
+| Conception | 85 %  | 30 % | Architecture proposée par l'IA sur le modèle du socle et de F01. |
+| Spécification | 90 %  | 40 % | Critères d'acceptation rédigés par l'IA, relus par moi. |
+| Algorithmique | 95 %  | 30 % | Dijkstra et A\* écrits par l'IA, à partir du principe de mon Dijkstra de licence, avec la file de priorité en plus. |
+| Validation | 60 %  | 20 % | Build, import réel et scénario joué de bout en bout sur ma machine. |
+| Code | 100 %  | 70 % | Écrit par l'IA. |
+| Tests | 100 %  | 60 % | Écrits par l'IA. |
 | CI/CD | 0 % | 80 % | Pas de changement. |
-| Rédaction | 95 % ⚠️ | 70 % | Fiche et dossier rédigés par l'IA, relus par moi. |
-| Débogage | 90 % ⚠️ | 70 % | Patch qui ne s'appliquait plus et serveur OpenStreetMap surchargé : diagnostiqués et corrigés par l'IA. |
+| Rédaction | 95 %  | 70 % | Fiche et dossier rédigés par l'IA, relus par moi. |
+| Débogage | 90 %  | 70 % | Patch qui ne s'appliquait plus et serveur OpenStreetMap surchargé : diagnostiqués et corrigés par l'IA. |
 
 ## F05 — Répartition des objets dans les véhicules — Salekha FALL
 
@@ -668,7 +668,4 @@ Au total : O(n log n + m log m + n × m) en temps, O(n + m) en mémoire. First F
 | Rédaction | à évaluer | 70 % | Aide importante pour la documentation. |
 | Débogage | à évaluer | 70 % | Analyse et propositions de corrections. |
 
-# Annexe : part de l'IA dans l'équipe {#annexe-part-ia}
-
-![](part-ia.svg){.araignee}
 

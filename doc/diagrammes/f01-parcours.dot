@@ -1,8 +1,8 @@
 // F01 : ce qui se passe quand l'utilisateur clique sur « Prévoir ». Régénérer : dot -Tsvg f01-parcours.dot -o f01-parcours.svg
 digraph parcours {
   graph [rankdir=TB, fontname="Helvetica", nodesep=0.6, ranksep=0.45, bgcolor="white", pad=0.2];
-  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#7b857e", penwidth=1.2, margin="0.18,0.1"];
-  edge  [fontname="Helvetica", fontsize=10, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=14, color="#7b857e", penwidth=1.2, margin="0.18,0.1"];
+  edge  [fontname="Helvetica", fontsize=13, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
 
   ecran   [label="Écran F01\n(navigateur)", fillcolor="#eef3fa"];
   api     [label="API\nPrevisionController", fillcolor="#eef3fa"];

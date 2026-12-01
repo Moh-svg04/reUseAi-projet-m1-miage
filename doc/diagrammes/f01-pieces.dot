@@ -1,0 +1,21 @@
+// F01 : les pièces de l'algorithme, version simple (sans notation UML). Régénérer : dot -Tsvg f01-pieces.dot -o f01-pieces.svg
+digraph pieces {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.3, ranksep=0.55, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=15, color="#7b857e", fillcolor="#e9f4ec", penwidth=1.2, margin="0.2,0.12"];
+  edge  [fontname="Helvetica", fontsize=13, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+
+  chef   [label=<<b>Le chef d'orchestre</b><br/><font point-size="11" color="#d6ebdd">PrevisionService</font>>, fillcolor="#286e4b", fontcolor="white", color="#286e4b"];
+  hist   [label=<<b>1. Reconstitue l'historique</b><br/>additionne les demandes<br/>semaine par semaine<br/><font point-size="11" color="#5a6b60">ConstructionSeries</font>>];
+  algo   [label=<<b>2. Fait la prévision</b><br/>cherche tendance + saison<br/><font point-size="11" color="#5a6b60">RegressionLineaire</font>>];
+  simple [label=<<b>Règle simple</b><br/>moyenne des<br/>4 dernières semaines<br/><font point-size="11" color="#5a6b60">MoyenneMobile</font>>, fillcolor="#fff1e5"];
+  gauss  [label=<<b>Résout les équations</b><br/>pivot de Gauss<br/><font point-size="11" color="#5a6b60">SystemeLineaire</font>>];
+  juge   [label=<<b>3. Juge la fiabilité</b><br/>compare l'algorithme<br/>à la règle simple<br/><font point-size="11" color="#5a6b60">EvaluateurTemporel<br/>+ Metriques</font>>];
+
+  chef -> hist  [label=" d'abord"];
+  chef -> algo  [label=" ensuite"];
+  chef -> juge  [label=" enfin"];
+  algo -> gauss [label=" demande de l'aide à"];
+  algo -> simple [label=" la remplace si moins\n de 12 semaines\n d'historique", style=dashed];
+  juge -> simple [label=" se compare à", style=dashed];
+  { rank=same; hist; algo; juge; }
+}

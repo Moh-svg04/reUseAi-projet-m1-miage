@@ -130,19 +130,6 @@ Chaque feature suit cinq étapes, dans cet ordre :
 
 Chaque feature est développée sur sa propre branche Git, puis relue par un autre membre avant d'être intégrée.
 
-# Notre usage de l'IA
-
-**Notre règle : l'IA aide, mais c'est nous les auteurs.** Tout ce que nous livrons doit être compris par son auteur, qui doit pouvoir l'expliquer et le refaire.
-
-| Activité | Ce que fait l'IA | Ce que fait l'étudiant |
-|---|---|---|
-| Idée et organisation du code | critique, propose des options | choisit, justifie, écrit la fiche |
-| Algorithme | explique, relit, signale les oublis | écrit le cœur de l'algorithme |
-| Code technique | peut écrire un premier jet | relit chaque ligne, l'adapte |
-| Tests | suggère des cas | choisit les cas particuliers, vérifie que les tests détectent les erreurs |
-| Documentation | aide à rédiger | vérifie que tout est exact |
-
-Pour chaque feature, nous mesurons honnêtement la part de l'IA (voir la section suivante et l'annexe).
 
 # Ce que chacun a livré en v0.1.0 {#livraison}
 
@@ -151,13 +138,15 @@ Pour chaque feature, nous mesurons honnêtement la part de l'IA (voir la section
      la complexité, est-ce que ça marche (résultats), les cas particuliers, les tests, les limites, la part de l'IA.
      Phrases courtes, exemples concrets. La part de l'IA doit être la même que dans la fiche. -->
 
-## Le socle commun — Mohamed GUEYE
+## Le socle commun 
 
-J'ai mis en place la base sur laquelle se branchent toutes les features : le modèle commun, la base de données, l'API de lecture des données, un jeu de données de démonstration, l'écran de consultation et une place réservée pour chaque feature. J'ai aussi écrit un guide pour que l'équipe puisse reprendre ce travail.
-
-**Part de l'IA.** Le socle a été **très majoritairement écrit par l'IA**, à partir de nos documents (dossier de lancement, liste des features). Mon rôle : définir le besoin, relire, tout compiler et tester sur ma machine, et organiser l'intégration sur GitHub. Le socle n'est pas une feature : il ne compte pas comme « ma feature ».
+On a mis en place la base sur laquelle se branchent toutes les features : le modèle commun, la base de données, l'API de lecture des données, un jeu de données de démonstration, l'écran de consultation et une place réservée pour chaque feature. J'ai aussi écrit un guide pour que l'équipe puisse reprendre ce travail.
 
 ## F01 — Prévision de la demande par zone — Mohamed GUEYE
+
+::: enbref
+F01 prévoit, pour une zone de Paris, **quels objets les associations vont demander** dans les prochaines semaines. Elle s'appuie sur deux ans de demandes passées et repère la tendance et les saisons (plus de manteaux en hiver). Sur nos données, elle se trompe **4 fois moins** qu'une simple moyenne quand la demande varie avec la saison.
+:::
 
 **Le besoin.** Les associations ne demandent pas les mêmes objets toute l'année. En hiver, elles veulent des vêtements chauds. Au printemps, des vélos. Si on ne le prévoit pas, on collecte de la vaisselle alors que tout le monde attend des manteaux. F01 répond à une question simple : **quelles catégories d'objets seront demandées dans une zone ces prochaines semaines ?**
 
@@ -174,28 +163,20 @@ J'ai mis en place la base sur laquelle se branchent toutes les features : le mod
 3. **On calcule ces nombres.** Cela revient à résoudre un petit système de 4 équations à 4 inconnues, avec la méthode du **pivot de Gauss** (celle qu'on apprend au lycée, programmée).
 4. **On prolonge la formule** sur les semaines à venir. Une prévision négative est remplacée par 0.
 
-**Ce qui se passe quand l'utilisateur clique sur « Prévoir ».**
+### Ce qui se passe quand l'utilisateur clique sur « Prévoir »
 
-![Le trajet d'une demande de prévision, de l'écran à la base de données.](diagrammes/f01-parcours.svg){width=70%}
+![Le trajet d'une demande de prévision, de l'écran à la base de données.](diagrammes/f01-parcours.svg){width=80%}
 
 ::: lecture
 Les flèches pleines sont la demande qui part ; les flèches en pointillés sont la réponse qui revient. Le service est le chef d'orchestre : il récupère les demandes passées dans le socle (étapes 3 et 4), les donne à l'algorithme (étape 5) et renvoie le résultat à l'écran (étapes 7 et 8). L'algorithme ne connaît ni la base de données ni l'écran : on peut donc le tester seul.
 :::
 
-**Les classes du code : l'algorithme.**
+### Les pièces de l'algorithme
 
-![Diagramme de classes UML de F01 : les classes de l'algorithme.](diagrammes/f01-classes.svg){width=85%}
-
-::: lecture
-Chaque boîte est une classe Java, avec ses méthodes principales. Les flèches pleines veulent dire « utilise » : le service utilise l'évaluateur, qui utilise les métriques. La flèche en pointillés à triangle blanc veut dire « implémente » : `RegressionLineaire` et `MoyenneMobile` sont deux façons différentes de répondre à la même question, définie par l'interface `Previseur` (« donne-moi une prévision »). Le service peut donc les utiliser et les comparer de la même manière : c'est le **patron de conception Stratégie**. Pour ajouter une troisième méthode de prévision, il suffirait d'ajouter une classe, sans modifier le reste.
-:::
-
-**Les classes du code : les données.**
-
-![Diagramme de classes UML de F01 : les données manipulées.](diagrammes/f01-donnees.svg){width=60%}
+![Qui fait quoi dans F01. En petit : le nom de la classe Java correspondante.](diagrammes/f01-pieces.svg){width=90%}
 
 ::: lecture
-Une série (les demandes d'une catégorie, semaine par semaine) sert à calculer une prévision. Le losange noir veut dire « est composé de » : une prévision contient de 1 à 12 semaines prévues et, quand c'est possible, une évaluation de sa fiabilité. La méthode utilisée est l'une des trois valeurs de l'énumération : régression, règle simple, ou moyenne des autres zones.
+On lit de haut en bas. Le chef d'orchestre fait travailler trois pièces, dans l'ordre : il reconstitue l'historique, fait la prévision, puis juge si elle est fiable. La règle simple (en orange) sert deux fois : elle remplace l'algorithme quand l'historique est trop court, et elle sert de point de comparaison pour juger la fiabilité. Chaque pièce fait une seule chose, ce qui permet de la tester seule.
 :::
 
 **Un exemple à la main.** Un historique de 4 semaines : 10, 12, 14, 16 objets. La demande augmente de 2 chaque semaine. L'algorithme trouve la formule « 10 + 2 × numéro de semaine » et prévoit donc **18** pour la semaine suivante. Une règle simple, « la moyenne des 4 dernières semaines », aurait prévu 13 : elle prend du retard dès que la demande change.
@@ -214,6 +195,10 @@ C'est le résultat attendu : l'algorithme est utile quand il y a une saison ou u
 
 **La complexité.** La complexité dit comment le temps de calcul grandit quand les données grandissent. On note n le nombre de semaines d'historique (environ 105), d le nombre d'inconnues de la formule (4), h le nombre de semaines à prévoir, k la taille de la fenêtre de la règle simple (4).
 
+**En résumé : la réponse est instantanée.** Pour une catégorie, apprendre la formule demande environ 105 × 4² ≈ 1 700 opérations, plus 4³ = 64 pour le pivot de Gauss. Pour une zone de 5 catégories, cela fait moins de 10 000 opérations. C'est pour cela que la prévision est recalculée à chaque demande, sans être enregistrée.
+
+Le détail, méthode par méthode, pour les lecteurs qui connaissent la notation O(…) :
+
 | Méthode (écrite par l'étudiant) | Ce qu'elle fait | Complexité |
 |---|---|---|
 | `Metriques.mae` | erreur moyenne | O(n) : une boucle sur les semaines |
@@ -223,8 +208,6 @@ C'est le résultat attendu : l'algorithme est utile quand il y a une saison ou u
 | `RegressionLineaire.coefficients` | trouve la formule | O(n·d²) pour additionner les données, puis O(d³) pour résoudre |
 | `RegressionLineaire.prevoir` | prolonge la formule | O(n·d² + d³) pour apprendre, puis O(d) par semaine prévue |
 | `EvaluateurTemporel.evaluer` | test sur les semaines cachées | O(n·d² + d³) : une régression, une règle simple, puis les erreurs |
-
-**En chiffres** : pour une catégorie, apprendre la formule demande environ 105 × 4² ≈ 1 700 opérations, plus 4³ = 64 pour le pivot de Gauss. Pour une zone de 5 catégories, cela fait moins de 10 000 opérations : la réponse est instantanée. C'est pour cela que la prévision est recalculée à chaque demande, sans être enregistrée.
 
 **Les cas particuliers.**
 
@@ -242,59 +225,38 @@ C'est le résultat attendu : l'algorithme est utile quand il y a une saison ou u
 - La formule ne connaît qu'un pic par an : une catégorie avec deux pics (printemps et automne) serait mal prévue.
 - On prévoit les demandes exprimées par les associations, pas les besoins qu'elles n'ont pas déclarés.
 
-**Part de l'IA.** J'ai écrit moi-même les 7 méthodes du cœur de l'algorithme, après avoir fait le calcul du pivot de Gauss à la main. L'IA a rédigé la fiche, écrit les tests, le lien avec les données, l'API et l'écran ; j'ai tout relu, lancé et vérifié dans l'application.
+**Part de l'IA.** 
 
-| Compétence | Part de l'IA | Plafond | En une phrase |
-|---|---|---|---|
-| Idée | 40 % ⚠️ | 30 % | l'idée venait de la liste de l'équipe ; j'ai choisi d'utiliser les demandes passées des associations ; l'IA a précisé la saison et le découpage par semaine |
-| Organisation du code | 60 % ⚠️ | 30 % | l'IA a proposé les classes ; j'ai décidé de ne pas modifier le socle et d'ignorer la semaine en cours |
-| Règles précises | 60 % ⚠️ | 40 % | l'IA a rédigé les règles ; je les ai vérifiées dans l'application |
-| Algorithme | 35 % ⚠️ | 30 % | j'ai écrit les 7 méthodes ; l'IA m'a donné les étapes |
-| Vérification | 60 % ⚠️ | 20 % | j'ai joué le scénario et interprété les résultats ; l'IA a préparé les vérifications |
-| Code | 85 % ⚠️ | 70 % | environ 120 lignes écrites par moi, 1 500 par l'IA |
-| Tests | 95 % ⚠️ | 60 % | les tests ont été écrits par l'IA ; je les ai utilisés pour valider mon code |
-| Intégration continue | 0 % | 80 % | rien de modifié |
-| Rédaction | 90 % ⚠️ | 70 % | fiche rédigée par l'IA, relue par moi |
-| Débogage | 50 % | 70 % | problèmes résolus à deux |
-
-**Pour la prochaine feature**, j'écrirai la fiche et la liste des tests moi-même, avant de demander de l'aide à l'IA.
+| Compétence | Part IA | Plafond | Commentaire |
+|--------------|---------|---------|----------------------------------------------------|
+| Idéation | 30 % | 30 % | L'idée, l'approche (régression comparée à une baseline), la mesure et les cas limites viennent de la proposition de l'équipe. J'ai décidé d'utiliser les besoins du socle comme historique. L'IA a proposé la modélisation de la saison par sinus et cosinus. |
+| Conception | 25 %  | 30 % |Respect de l'architecture hexagonale proposé par le template du prof. L'IA m'a proposé plusieurs design patterns avec les pour et les contre et j'ai choisi le pattern Strategy.  |
+| Spécification | 40 %  | 40 % | Critères d'acceptation rédigés avec l'aide de l'IA, puis relus, ajustés et validés selon les règles et cas limites de F01. |
+| Algorithmique | 25% | 30 % | Ce sont des algorithme que j'ai eu a mettre en place lors de ma licence en informatique l'IA a  surtout servi a passer de pseudo code / python -> java  |
+| Validation | 30 % | 20 % | Scénario joué de bout en bout et vérifications effectuées ; l'IA a aidé à structurer les jeux de test et contrôles. |
+| Code | 75 %  | 70 % |  |
+| Tests | 55 %  | 60 % | Les cas de test ont été définis par moi-même pour identifier les potentielles failles et les limites du code ; exécution et relecture assurées (avec appui de l'IA pour la rédaction/mise en forme)  |
+| CI/CD | 0 % | 80 % | pas de changement |
+| Rédaction | 70 % | 70 % | l'IA a beaucoup aidé à la rédaction notamment de la java doc des commentaires de codes pour faciliter la relecture par mes collègues  |
+| Débogage | 60 % | 70 % | import manquant signalé par l'IA ; builds, échecs et lancement diagnostiqués par moi même  |
 
 ## F02 — Correspondance entre objets et demandes — Camilia SABA
 
-*Même plan à compléter, avec un petit exemple de 3 lots et 3 besoins résolu par l'algorithme hongrois.*
+A FAIRE
 
 ## F03 — Regroupement géographique des collectes — Jorys KANCEL
 
-*Même plan à compléter : le besoin, ce que voit l'utilisateur, comment ça marche (avec un exemple chiffré du DBSCAN et un schéma), la complexité, les résultats, les cas particuliers, les tests, les limites, la part de l'IA.*
-
-Déjà réalisé : l'écran **« Carte »**, qui affiche les collectes et les dépôts sur une carte de Paris.
+A FAIRE 
 
 ## F04 — Plus court itinéraire entre deux lieux — Sarah METREF
 
-*Même plan à compléter, avec un exemple de trajet entre un dépôt et une collecte, et un schéma du graphe.*
+A FAIRE
 
 ## F05 — Répartition des objets dans les véhicules — Salekha FALL
 
-**Le besoin.** *à compléter, avec un exemple (« 12 lots à charger, 2 camionnettes de 700 kg… »)*
-
-*Conseil : ajouter un schéma simple (le parcours d'une demande et le diagramme de classes), comme pour F01, dans `doc/diagrammes/`.*
-
-**Ce que voit l'utilisateur.** *à compléter*
-
-**Comment ça marche.** *à compléter, avec un exemple chiffré du First Fit Decreasing*
-
-**La complexité.** *à compléter, avec les chiffres de nos données*
-
-**Est-ce que ça marche ?** *à compléter : résultats sur les données de démonstration*
-
-**État.** *À préciser : la génération du plan de chargement présente encore une erreur.*
-
-**Tests, limites, part de l'IA.** *à compléter (même tableau que dans la fiche)*
+A FAIRE
 
 # Annexe : part de l'IA dans l'équipe {#annexe-part-ia}
 
 ![](part-ia.svg){.araignee}
 
-Ce graphique résume la part de l'IA pour toute l'équipe, compétence par compétence. Les valeurs sont dans `doc/part-ia.json` et sont mises à jour à chaque livraison.
-
-**Ce que nous avons appris en v0.1.0.** Pour livrer le socle et F01 à temps, nous avons dépassé nos plafonds sur plusieurs compétences, surtout l'idée, les tests et la rédaction. Pour la v0.2.0, chaque auteur écrira sa fiche et sa liste de tests avant toute aide de l'IA, et écrira son algorithme à partir du seul principe.

@@ -8,7 +8,7 @@
 
 export const FEATURES = [
   { id: 'F01', nom: 'Prévision de la demande par zone', algorithme: 'Régression / séries temporelles', responsable: 'Mohamed GUEYE', ecran: () => import('./f01-prevision.js') },
-  { id: 'F02', nom: 'Correspondance entre objets disponibles et demandes', algorithme: 'Algorithme hongrois', responsable: '', ecran: null },
+  { id: 'F02', nom: 'Correspondance entre objets disponibles et demandes', algorithme: 'Algorithme hongrois', responsable: 'Camilia SABA', ecran: () => import('./f02-appariement.js') },
   { id: 'F03', nom: 'Regroupement géographique des collectes', algorithme: 'DBSCAN', responsable: 'Jorys Kancel', ecran: () => import('./f03-regroupement.js') },
   { id: 'F04', nom: 'Calcul du plus court itinéraire entre deux lieux', algorithme: 'Dijkstra / A*', responsable: 'Sarah METREF', ecran: () => import('./f04-itineraire.js') },
   { id: 'F05', nom: 'Répartition des objets dans les véhicules', algorithme: 'First Fit Decreasing', responsable: 'Salekha FALL', ecran: () => import('./f05-chargement.js') },

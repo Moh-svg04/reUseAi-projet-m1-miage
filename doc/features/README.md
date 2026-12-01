@@ -7,7 +7,7 @@ Modèle vierge : [`MODELE-feature.md`](MODELE-feature.md). Guide complet du socl
 | Réf. | Feature | Algorithme | Package | Migrations | Endpoints |
 |---|---|---|---|---|---|
 | [F01](F01-prevision.md) | Prévision de la demande par zone | Régression / séries temporelles | `fr.miage.revive.prevision` | `V101__…` | `/api/v1/previsions` |
-| [F02](F02-appariement.md) | Correspondance entre objets disponibles et demandes | Algorithme hongrois | `fr.miage.revive.appariement` | `V102__…` | `/api/v1/appariements` |
+| [F02](v0.1.0-F02-appariement.md) | Correspondance entre objets disponibles et demandes | Algorithme hongrois | `fr.miage.revive.appariement` | `V102__…` | `/api/v1/appariements` |
 | [F03](F03-regroupement.md) | Regroupement géographique des collectes | DBSCAN | `fr.miage.revive.regroupement` | `V103__…` | `/api/v1/regroupements` |
 | [F04](v0.1.0-F04-itineraire.md) | Calcul du plus court itinéraire entre deux lieux | Dijkstra / A* | `fr.miage.revive.itineraire` | `V104__…` | `/api/v1/itineraires` |
 | [F05](F05-chargement.md) | Répartition des objets dans les véhicules | First Fit Decreasing | `fr.miage.revive.chargement` | `V105__…` | `/api/v1/chargements` |

@@ -12,6 +12,6 @@
  *   <li>GererTournees</li>
  * </ul>
  * Migrations réservées : {@code V108__f08_<nom>.sql}, puis {@code V108_1__…}, {@code V108_2__…}
- * Fiche : doc/features/F08-planification.md
+ * Fiche : doc/features/v0.2.0-F08-planification.md
  */
 package fr.miage.revive.planification;

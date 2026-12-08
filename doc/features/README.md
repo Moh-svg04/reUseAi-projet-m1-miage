@@ -11,7 +11,7 @@ Modèle vierge : [`MODELE-feature.md`](MODELE-feature.md). Guide complet du socl
 | [F03](F03-regroupement.md) | Regroupement géographique des collectes | DBSCAN | `fr.miage.revive.regroupement` | `V103__…` | `/api/v1/regroupements` |
 | [F04](v0.1.0-F04-itineraire.md) | Calcul du plus court itinéraire entre deux lieux | Dijkstra / A* | `fr.miage.revive.itineraire` | `V104__…` | `/api/v1/itineraires` |
 | [F05](F05-chargement.md) | Répartition des objets dans les véhicules | First Fit Decreasing | `fr.miage.revive.chargement` | `V105__…` | `/api/v1/chargements` |
-| [F06](F06-optimisationtournee.md) | Optimisation d'une tournée multi-étapes | Heuristique + 2-opt | `fr.miage.revive.optimisationtournee` | `V106__…` | `/api/v1/optimisations-tournee` |
+| [F06](v0.2.0-F06-optimisationtournee.md) | Optimisation d'une tournée multi-étapes | Heuristique + 2-opt | `fr.miage.revive.optimisationtournee` | `V106__…` | `/api/v1/optimisations-tournee` |
 | [F07](F07-affectationequipes.md) | Affectation des collectes aux équipes | Flot de coût minimum | `fr.miage.revive.affectationequipes` | `V107__…` | `/api/v1/affectations-equipes` |
 | [F08](F08-planification.md) | Planification des collectes avec créneaux horaires | Programmation par contraintes | `fr.miage.revive.planification` | `V108__…` | `/api/v1/planifications` |
 | [F09](F09-reapprovisionnement.md) | Réapprovisionnement intelligent du stock | Politique à seuil | `fr.miage.revive.reapprovisionnement` | `V109__…` | `/api/v1/reapprovisionnements` |

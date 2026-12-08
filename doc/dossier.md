@@ -668,4 +668,113 @@ Au total : O(n log n + m log m + n × m) en temps, O(n + m) en mémoire. First F
 | Rédaction | à évaluer | 70 % | Aide importante pour la documentation. |
 | Débogage | à évaluer | 70 % | Analyse et propositions de corrections. |
 
+# Ce que chacun a livré en v0.2.0 {#livraison-v020}
 
+## F06 — Optimisation d'une tournée multi-étapes — Camilia SABA
+
+::: enbref
+F06 remet les collectes d'une tournée **dans le meilleur ordre de passage**, pour faire le moins de kilomètres. Sur la démonstration, trois tournées de 5 adresses gagnent **de 14 % à 36 % de kilomètres** (par exemple 23,9 km → 15,4 km), en distances réelles par la route. La nouvelle tournée remplace l'ancienne, qui est annulée. L'écran prévient si la journée dépasse 5 h de conduite ou 250 km.
+:::
+
+**Le besoin.** Un camion part du dépôt, passe chez plusieurs donateurs, puis revient. L'ordre de passage change tout. Avec 7 adresses, il existe déjà 5 040 ordres possibles, et deux trajets qui se croisent font perdre des kilomètres sans qu'on s'en rende compte. F06 répond à une question simple : **dans quel ordre passer pour faire le moins de kilomètres ?**
+
+**Ce que voit l'utilisateur.** Dans « Fonctionnalités », il ouvre F06, choisit une tournée « brouillon » ou « validée » et clique sur **Optimiser**. Revive affiche :
+
+- les kilomètres avant et après, le gain et la durée de conduite estimée ;
+- les trois ordres comparés (ordre saisi, ordre saisi + 2-opt, plus proche voisin + 2-opt) et celui qui est retenu ;
+- les alertes : plus de 5 h de conduite, plus de 250 km, trajets estimés à vol d'oiseau ;
+- le nouvel ordre de passage, avec pour chaque adresse ses lots, sa durée sur place et sa distance ;
+- une carte des trajets : une couleur par optimisation, l'avant en pointillés et l'après en trait plein. Un menu **Afficher**, au-dessus de la carte, permet de voir tous les trajets ou un seul.
+
+Pour la démonstration, un bouton **Créer 3 tournées d'exemple** fabrique 3 tournées de 5 adresses mélangées.
+
+**Comment ça marche, en quatre étapes.**
+
+1. **On mesure tous les trajets une seule fois**, entre le dépôt et chaque collecte et entre les collectes. Ils passent par la route grâce à F04 quand c'est possible ; sinon, ce trajet seulement est estimé à vol d'oiseau.
+2. **Départ n° 1 : l'ordre saisi.** On l'améliore avec **2-opt**.
+3. **Départ n° 2 : le plus proche voisin.** Depuis le dépôt, on va toujours à la collecte non visitée la plus proche. On améliore aussi cet ordre avec 2-opt.
+4. **On garde le plus court des deux.** On crée la nouvelle tournée, d'origine « F06 », et on annule l'ancienne.
+
+**Comment marche 2-opt.** Quand deux trajets se croisent, on retourne le morceau de tournée qui se trouve entre eux, et le croisement disparaît. À chaque tour, on essaie tous les retournements possibles et on applique celui qui fait gagner le plus. On s'arrête quand plus aucun ne fait gagner de kilomètres.
+
+### Ce qui se passe quand l'utilisateur clique sur « Optimiser »
+
+![Le trajet d'une demande d'optimisation, de l'écran jusqu'à l'enregistrement.](features/v0.2.0-F06-parcours.svg){width=80%}
+
+*Comment lire ce schéma :* on suit les numéros. Le service est le chef d'orchestre. Il lit la tournée dans le socle (4), fait mesurer les trajets par F04 (5), donne ce tableau à l'algorithme (6), puis enregistre le résultat (7) et le renvoie à l'écran (8). L'algorithme ne connaît ni la base de données ni l'écran : on peut donc le tester seul.
+
+**Un exemple à la main.** Un dépôt D et 3 adresses A, B, C, aux coins d'un carré de 4 km de côté (une diagonale fait 5,7 km) :
+
+- La tournée saisie **D → B → A → C → D** fait 5,7 + 4 + 5,7 + 4 = **19,4 km**. Ses deux diagonales, D–B et A–C, se croisent.
+- 2-opt retourne le morceau « B → A » : **D → A → B → C → D** fait 4 + 4 + 4 + 4 = **16 km**, soit 3,4 km de moins (−18 %).
+
+**Les résultats sur nos données de démonstration.** Trois tournées d'exemple de 5 collectes, au départ du dépôt Revive Nord :
+
+| Tournée | Ordre saisi | Après optimisation | Gain | Méthode retenue |
+|---|---|---|---|---|
+| EXEMPLE-F06 | 23,9 km | **15,4 km** | −36 % | ordre saisi + 2-opt |
+| EXEMPLE-F06-2 | 25,3 km | **21,7 km** | −14 % | ordre saisi + 2-opt |
+| EXEMPLE-F06-3 | 36,5 km | **28,4 km** | −22 % | plus proche voisin + 2-opt |
+
+- **Mesure :** tous les trajets ont été calculés par la route ; aucun n'a dû être estimé à vol d'oiseau. Aucune alerte.
+- **Le gagnant change d'une tournée à l'autre :** deux fois l'ordre saisi amélioré, une fois le plus proche voisin amélioré. Aucune des deux méthodes n'est toujours la meilleure : c'est pour cela qu'on essaie les deux.
+
+![La carte des trajets dans l'application : une couleur par optimisation, l'avant en pointillés, l'après en trait plein.](features/v0.2.0-F06-carte.png){width=90%}
+
+*Comment lire cette carte :* chaque couleur est une tournée. Les pointillés montrent l'ordre saisi au départ, le trait plein l'ordre optimisé, et les numéros l'ordre de passage. Le menu « Afficher » permet de n'en garder qu'une.
+
+**La complexité.** On note n le nombre de collectes.
+
+**En résumé : la réponse est quasi instantanée.** Le plus long, c'est de mesurer les trajets par la route : 30 calculs de F04 pour 5 adresses et le dépôt. Ensuite, les deux 2-opt ne demandent que quelques centaines d'opérations.
+
+| Méthode | Ce qu'elle fait | Complexité |
+|---|---|---|
+| `ConstructeurMatrice.construire` | mesure tous les trajets | n² trajets ; par la route, chacun est un calcul A* de F04 |
+| `PlusProcheVoisin.construire` (écrite par l'étudiante) | construit l'ordre de départ | O(n²) |
+| `DeuxOpt.retourner` (écrite par l'étudiante) | retourne un morceau de tournée | O(n) |
+| `DeuxOpt.ameliorer` (écrite par l'étudiante) | 2-opt, meilleur échange à chaque tour | O(n³) par passe, et plusieurs passes |
+| `OptimiseurTournee.optimiser` | compare les deux départs et garde le meilleur | deux fois 2-opt |
+
+*Pourquoi O(n³) par passe :* il y a O(n²) retournements à essayer, et chacun est mesuré en O(n). Par la route, l'aller et le retour n'ont pas toujours la même longueur, à cause des sens uniques. On recalcule donc la longueur entière de chaque candidat, au lieu d'utiliser la formule rapide qui suppose des distances symétriques.
+
+**Les cas particuliers.**
+
+- **Une tournée d'une seule adresse :** il n'y a rien à optimiser. Un message l'indique, et rien n'est créé ni annulé.
+- **Une tournée en cours, terminée ou annulée :** un message d'erreur s'affiche et rien n'est modifié.
+- **Plus de 5 h de conduite ou plus de 250 km :** l'optimisation se fait quand même, mais une alerte s'affiche.
+- **La carte routière n'est pas chargée, ou un trajet est introuvable :** ce trajet est estimé à vol d'oiseau, et l'écran le signale.
+- **Une égalité de kilomètres :** on garde l'ordre saisi, pour changer le moins de choses possible pour l'équipe.
+
+**Les tests.** 41 tests automatiques vérifient F06, et couvrent 99 % de son code. Par exemple :
+
+- l'exemple du carré passe bien de 19,4 à 16 km ;
+- sur 400 tournées tirées au hasard, dont la moitié avec des sens uniques, 2-opt ne rallonge jamais la tournée, garde les mêmes collectes, et s'arrête sur un optimum local ;
+- une tournée en cours renvoie une erreur sans rien modifier ;
+- le parcours complet fonctionne de bout en bout avec la vraie carte routière.
+
+**Les limites.**
+
+- **2-opt s'arrête sur un optimum local :** il peut exister une tournée encore plus courte.
+- **Le vol d'oiseau sous-estime les distances :** les trajets concernés sont signalés à l'écran.
+- **Chaque optimisation crée une nouvelle tournée,** et le socle ne permet pas d'en supprimer.
+- **La carte trace des lignes droites entre les adresses,** pas le chemin exact sur les rues.
+- **À vol d'oiseau, les durées reposent sur une vitesse supposée** de 20 km/h.
+
+**Part de l'IA.** Plusieurs axes dépassent le plafond de l'équipe. C'est déclaré honnêtement ici et détaillé dans la fiche de la feature. Contrairement à F02, l'algorithme (le plus proche voisin et le 2-opt) a été écrit par l'étudiante.
+
+**Sur les 5 axes de haut niveau (idéation, conception, spécification, algorithmique, validation), ma part est d'au moins 50 % : 65 %, 60 %, 60 %, 50 % et 70 %.** L'IA a surtout produit le bas niveau : le code autour de l'algorithme, les tests et la rédaction.
+
+![Part IA de F06 par compétence : surface violette = part IA, pointillés verts = plafond de l'équipe.](features/v0.2.0-F06-part-ia.svg){.araignee}
+
+| Compétence | Part IA | Plafond | Commentaire |
+|---|---|---|---|
+| Idéation | 35 % | 30 % | L'IA a formulé les options. J'ai tranché les 7 décisions sans recommandation et ajouté mes éléments : les limites de 5 h et de 250 km, l'affichage des lots, les 3 tournées d'exemple, la carte multicolore avec le menu « Afficher ». |
+| Conception | 40 % | 30 % | Les choix de conception sont les miens. Le découpage en classes et la table ont été proposés par l'IA. |
+| Spécification | 40 % | 40 % | J'ai écrit les critères d'acceptation, à partir de débuts de phrase de l'IA. |
+| Algorithmique | 50 % | 30 % | J'ai déroulé l'exemple du carré à la main, puis écrit le plus proche voisin et le 2-opt à partir du pseudo-code de l'IA, avec ses corrections ligne à ligne. |
+| Validation | 30 % | 20 % | La fiche a été validée par un membre de l'équipe. J'ai joué le scénario complet dans l'application, et ma PR a été relue et fusionnée. L'IA a fait les vérifications techniques (build, navigateur). |
+| Code | 95 % | 70 % | J'ai écrit mes 3 méthodes (environ 40 lignes). Tout le reste est de l'IA. |
+| Tests | 90 % | 60 % | Tests écrits par l'IA. Les cas limites et l'exemple viennent de moi. |
+| CI/CD | 0 % | 80 % | pas de changement |
+| Rédaction | 90 % | 70 % | La fiche et cette section ont été rédigées par l'IA à partir de mes décisions et de mes formulations. |
+| Débogage | 75 % | 70 % | L'IA a diagnostiqué les erreurs de mon code ; je les ai corrigées et j'ai relancé les tests. |

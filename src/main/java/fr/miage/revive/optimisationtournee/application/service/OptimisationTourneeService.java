@@ -43,8 +43,12 @@ public class OptimisationTourneeService implements OptimiserTournees {
     public static final String ORIGINE_EXEMPLE = "EXEMPLE F06";
     /** Seules ces tournées n'ont pas encore commencé : on peut encore les remplacer. */
     static final Set<StatutTournee> OPTIMISABLES = EnumSet.of(StatutTournee.BROUILLON, StatutTournee.VALIDEE);
-    static final int COLLECTES_EXEMPLE = 7;
-    /** Graine fixe : la tournée d'exemple est toujours mélangée de la même façon (démo reproductible). */
+    /** Données de test (choix de Camilia) : 3 tournées de 5 adresses, prises parmi les collectes à planifier. */
+    static final int TOURNEES_EXEMPLE = 3;
+    static final int ADRESSES_PAR_TOURNEE_EXEMPLE = 5;
+    /** Une tournée d'une seule adresse n'aurait rien à optimiser : un reste plus petit est ignoré. */
+    private static final int ADRESSES_MIN_EXEMPLE = 2;
+    /** Graine fixe : les tournées d'exemple sont toujours mélangées de la même façon (démo reproductible). */
     static final long GRAINE_EXEMPLE = 6L;
     /** Taille de la colonne tournee.reference (V2). */
     private static final int LONGUEUR_REFERENCE = 30;
@@ -103,20 +107,33 @@ public class OptimisationTourneeService implements OptimiserTournees {
     }
 
     @Override
-    public Tournee creerTourneeExemple() {
-        List<Collecte> choisies = collectes.lister(StatutCollecte.A_PLANIFIER).stream()
+    public List<Tournee> creerTourneesExemple() {
+        List<Collecte> aPlanifier = collectes.lister(StatutCollecte.A_PLANIFIER).stream()
                 .sorted(Comparator.comparing(Collecte::id))
-                .limit(COLLECTES_EXEMPLE)
-                .collect(Collectors.toCollection(ArrayList::new));
-        if (choisies.size() < 2) {
+                .limit((long) TOURNEES_EXEMPLE * ADRESSES_PAR_TOURNEE_EXEMPLE)
+                .toList();
+        if (aPlanifier.size() < ADRESSES_MIN_EXEMPLE) {
             throw new ConflitException("il faut au moins 2 collectes à planifier pour créer une tournée d'exemple");
         }
-        Collections.shuffle(choisies, new Random(GRAINE_EXEMPLE));
         Depot depot = referentiel.depots().stream().min(Comparator.comparing(Depot::id))
                 .orElseThrow(() -> new ConflitException("aucun dépôt : impossible de créer une tournée d'exemple"));
-        LocalDate date = choisies.stream().map(Collecte::dateCollecte).min(Comparator.naturalOrder()).orElseThrow();
+
+        List<Tournee> creees = new ArrayList<>();
+        for (int debut = 0; debut < aPlanifier.size(); debut += ADRESSES_PAR_TOURNEE_EXEMPLE) {
+            List<Collecte> groupe = new ArrayList<>(
+                    aPlanifier.subList(debut, Math.min(debut + ADRESSES_PAR_TOURNEE_EXEMPLE, aPlanifier.size())));
+            if (groupe.size() >= ADRESSES_MIN_EXEMPLE) {
+                Collections.shuffle(groupe, new Random(GRAINE_EXEMPLE + creees.size()));
+                creees.add(creerTourneeExemple(groupe, depot));
+            }
+        }
+        return creees;
+    }
+
+    private Tournee creerTourneeExemple(List<Collecte> groupe, Depot depot) {
+        LocalDate date = groupe.stream().map(Collecte::dateCollecte).min(Comparator.naturalOrder()).orElseThrow();
         return tournees.creer(new Tournee(null, referenceLibre("EXEMPLE-F06"), date, depot.id(), null, null,
-                StatutTournee.BROUILLON, ORIGINE_EXEMPLE, choisies.stream().map(Collecte::id).toList()));
+                StatutTournee.BROUILLON, ORIGINE_EXEMPLE, groupe.stream().map(Collecte::id).toList()));
     }
 
     private static void verifierOptimisable(Tournee tournee) {

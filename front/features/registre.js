@@ -12,7 +12,7 @@ export const FEATURES = [
   { id: 'F03', nom: 'Regroupement géographique des collectes', algorithme: 'DBSCAN', responsable: 'Jorys Kancel', ecran: () => import('./f03-regroupement.js') },
   { id: 'F04', nom: 'Calcul du plus court itinéraire entre deux lieux', algorithme: 'Dijkstra / A*', responsable: 'Sarah METREF', ecran: () => import('./f04-itineraire.js') },
   { id: 'F05', nom: 'Répartition des objets dans les véhicules', algorithme: 'First Fit Decreasing', responsable: 'Salekha FALL', ecran: () => import('./f05-chargement.js') },
-  { id: 'F06', nom: "Optimisation d'une tournée multi-étapes", algorithme: 'Heuristique + 2-opt', responsable: '', ecran: null },
+  { id: 'F06', nom: "Optimisation d'une tournée multi-étapes", algorithme: 'Heuristique + 2-opt', responsable: 'Camilia SABA', ecran: () => import('./f06-optimisationtournee.js') },
   { id: 'F07', nom: 'Affectation des collectes aux équipes', algorithme: 'Flot de coût minimum', responsable: '', ecran: null },
   { id: 'F08', nom: 'Planification des collectes avec créneaux horaires', algorithme: 'Programmation par contraintes', responsable: '', ecran: null },
   { id: 'F09', nom: 'Réapprovisionnement intelligent du stock', algorithme: 'Politique à seuil', responsable: '', ecran: null },

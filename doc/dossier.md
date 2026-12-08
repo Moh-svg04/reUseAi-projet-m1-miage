@@ -70,7 +70,7 @@ Une **feature** est une fonctionnalité complète. Elle touche les quatre partie
 | Version | Jorys KANCEL | Salekha FALL | Sarah METREF | Camilia SABA | Mohamed GUEYE |
 |---|---|---|---|---|---|
 | **v0.1.0** (24/11) | **F03** Regroupement géographique des collectes — *DBSCAN* | **F05** Répartition des objets dans les véhicules — *First Fit Decreasing* | **F04** Plus court itinéraire entre deux lieux — *Dijkstra / A\** | **F02** Correspondance entre objets et demandes — *algorithme hongrois* | **F01** Prévision de la demande par zone — *régression linéaire* |
-| **v0.2.0** (08/12) | | | | | |
+| **v0.2.0** (08/12) | | | | **F06** Optimisation d'une tournée multi-étapes — *plus proche voisin + 2-opt* | |
 | **v1.0.0** (19/01) | | | | | |
 
 Chaque feature a sa fiche détaillée dans [`doc/features/`](https://github.com/Moh-svg04/reUseAi-projet-m1-miage/tree/main/doc/features).

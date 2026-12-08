@@ -68,3 +68,10 @@ export const listerChargements = () =>
 
 export const trouverChargement = (id) =>
     lire(`/chargements/${id}`);
+
+// F06 — Optimisation d'une tournée multi-étapes (plus proche voisin + 2-opt)
+export const optimisationsTournee = () => appeler('/optimisations-tournee');
+export const optimisationTournee = (id) => appeler(`/optimisations-tournee/${id}`);
+export const optimiserTournee = (tourneeId) => envoyer('POST', '/optimisations-tournee', { tourneeId });
+export const creerTourneesExemple = () => envoyer('POST', '/optimisations-tournee/tournees-exemple');
+export const tournee = (id) => appeler(`/tournees/${id}`);

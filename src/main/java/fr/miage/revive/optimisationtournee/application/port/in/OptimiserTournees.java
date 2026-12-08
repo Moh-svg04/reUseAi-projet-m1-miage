@@ -19,6 +19,10 @@ public interface OptimiserTournees {
 
     OptimisationTournee trouver(Long id);
 
-    /** Crée une tournée « brouillon » de 7 collectes à planifier, mélangées toujours de la même façon (démo). */
-    Tournee creerTourneeExemple();
+    /**
+     * Données de test : jusqu'à 3 tournées « brouillon » de 5 collectes à planifier, mélangées toujours de la même
+     * façon (démo reproductible).
+     * @throws fr.miage.revive.socle.domain.exception.ConflitException moins de 2 collectes à planifier (409)
+     */
+    List<Tournee> creerTourneesExemple();
 }

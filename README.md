@@ -56,7 +56,7 @@ Chaque feature repose sur un algorithme identifié et touche les quatre couches 
 | F03 | Regroupement géographique des collectes | DBSCAN | | | à faire |
 | F04 | Plus court itinéraire entre deux lieux | Dijkstra / A* | Sarah METREF | v0.1.0 | livrée |
 | F05 | Répartition des objets dans les véhicules | First Fit Decreasing | | | à faire |
-| F06 | Optimisation d'une tournée multi-étapes | Heuristique + 2-opt | | | à faire |
+| F06 | Optimisation d'une tournée multi-étapes | Heuristique + 2-opt | Camilia SABA | v0.2.0 | en revue ([fiche](doc/features/v0.2.0-F06-optimisationtournee.md)) |
 | F07 | Affectation des collectes aux équipes | Flot de coût minimum | | | à faire |
 | F08 | Planification avec créneaux horaires | Programmation par contraintes | | | à faire |
 | F09 | Réapprovisionnement intelligent du stock | Politique à seuil | | | à faire |

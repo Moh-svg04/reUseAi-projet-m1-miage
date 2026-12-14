@@ -26,7 +26,8 @@ class DonneesDemoIT {
 
     @Test
     void leJeuDeDemonstrationEstCompletEtLisible() throws Exception {
-        mvc.perform(get("/api/v1/collectes")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(18)));
+        // 18 collectes du socle + 14 de la journée chargée de F08 (R__donnees_demo_f08_planification.sql)
+        mvc.perform(get("/api/v1/collectes")).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(32)));
         mvc.perform(get("/api/v1/lots")).andExpect(jsonPath("$", hasSize(38)));
         mvc.perform(get("/api/v1/lots").param("statut", "EN_STOCK")).andExpect(jsonPath("$", hasSize(4)));
         mvc.perform(get("/api/v1/associations")).andExpect(jsonPath("$", hasSize(5)));

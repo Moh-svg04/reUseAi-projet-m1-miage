@@ -3,6 +3,16 @@
 Toutes les évolutions notables de Revive sont listées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions : [SemVer](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Ajouté
+
+- **F08 — Planification des collectes avec créneaux horaires** (Mohamed GUEYE) : programmation par contraintes (recherche avec retour arrière, la collecte la plus contrainte d'abord, élagage, limite de 2 s) comparée à une méthode simple (glouton) ; horaires des équipes, planning proposé puis validé (une tournée « F08 » par équipe) ou annulé ; API `/api/v1/planifications` ; écran avec frise horaire par équipe ; journée de démonstration du 15 décembre 2026.
+
+### Corrigé
+
+- `front/api.js` : marqueurs de conflit de merge restés après l'intégration de F02, qui empêchaient le chargement des écrans.
+
 ## [0.1.0] - 2026-12-01
 
 ### Ajouté

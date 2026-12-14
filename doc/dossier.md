@@ -1,9 +1,9 @@
 ---
 title: "Revive"
-subtitle: "Dossier de projet — M1 MIAGE Apprentissage — v0.1.0 (à jour du 01/12/2026)"
+subtitle: "Dossier de projet — M1 MIAGE Apprentissage — v0.2.0 (à jour du 14/12/2026)"
 author:
   - Jorys KANCEL, SALEKHA FALL, SARAH METREF, CAMILIA SABA, MOHAMED GUEYE
-date: 1er décembre 2026
+date: 14 décembre 2026
 ---
 
 <!--
@@ -130,542 +130,133 @@ Chaque feature suit cinq étapes, dans cet ordre :
 
 Chaque feature est développée sur sa propre branche Git, puis relue par un autre membre avant d'être intégrée.
 
+<div style="break-before: page"></div>
 
-# Ce que chacun a livré en v0.1.0 {#livraison}
+# Ce que chacun a livré en v0.2.0 {#livraison-v020}
 
-<!-- Chaque membre remplit SA partie avec le même plan :
-     le besoin (avec un exemple), ce que voit l'utilisateur, comment ça marche (avec un exemple chiffré),
-     la complexité, est-ce que ça marche (résultats), les cas particuliers, les tests, les limites, la part de l'IA.
-     Phrases courtes, exemples concrets. La part de l'IA doit être la même que dans la fiche. -->
+<!-- Même plan que pour la v0.1.0, pour chaque feature :
+     En bref (::: enbref), le besoin (avec un exemple), ce que voit l'utilisateur, comment ça marche (avec un exemple chiffré),
+     un schéma simple (::: lecture pour l'expliquer), la complexité (« En résumé » d'abord, puis le tableau),
+     les résultats, les cas particuliers, les tests, les limites, la part de l'IA (la même que dans la fiche).
+     Phrases courtes, exemples concrets. Remplacez le texte « À compléter » de votre section. -->
 
-## Le socle commun 
-
-On a mis en place la base sur laquelle se branchent toutes les features : le modèle commun, la base de données, l'API de lecture des données, un jeu de données de démonstration, l'écran de consultation et une place réservée pour chaque feature. J'ai aussi écrit un guide pour que l'équipe puisse reprendre ce travail.
-
-## F01 — Prévision de la demande par zone — Mohamed GUEYE
+## F06 — Optimisation d'une tournée multi-étapes — Camilia SABA
 
 ::: enbref
-F01 prévoit, pour une zone de Paris, **quels objets les associations vont demander** dans les prochaines semaines. Elle s'appuie sur deux ans de demandes passées et repère la tendance et les saisons (plus de manteaux en hiver). Sur nos données, elle se trompe **4 fois moins** qu'une simple moyenne quand la demande varie avec la saison.
+*À compléter par Camilia SABA* : en 3 phrases, ce que fait F06, pour qui, et le résultat principal (par exemple : « la tournée passe de X km à Y km »).
 :::
 
-**Le besoin.** Les associations ne demandent pas les mêmes objets toute l'année. En hiver, elles veulent des vêtements chauds. Au printemps, des vélos. Si on ne le prévoit pas, on collecte de la vaisselle alors que tout le monde attend des manteaux. F01 répond à une question simple : **quelles catégories d'objets seront demandées dans une zone ces prochaines semaines ?**
+*À compléter* : le besoin, ce que voit l'utilisateur, comment ça marche (plus proche voisin, puis 2-opt) avec un exemple chiffré, un schéma, la complexité, les résultats, les cas particuliers, les tests, les limites et la part de l'IA.
 
-**Ce que voit l'utilisateur.** Il choisit une zone (par exemple Paris Nord) et un nombre de semaines (par exemple 4). Revive affiche :
+## F07 — Affectation des collectes aux équipes — *responsable à indiquer*
 
-- un classement des catégories à collecter en priorité, avec la demande totale prévue (mobilier : 33 objets, vêtements : 29…) ;
-- le détail semaine par semaine (vêtements : 6,8 puis 7,1 puis 7,3 puis 7,5 objets) ;
-- pour chaque catégorie, si la prévision est fiable ou non.
+*À compléter.*
+
+## F08 — Planification des collectes avec créneaux horaires — Mohamed GUEYE
+
+::: enbref
+F08 décide, pour un jour donné, **quelle équipe fait quelle collecte, et à quelle heure**, en respectant le créneau imposé par chaque donateur. Elle utilise la **programmation par contraintes** : une recherche qui essaie les possibilités, en commençant par la collecte la plus difficile à placer. Sur notre journée de démonstration, elle place **une collecte de plus** qu'une méthode simple, avec **deux fois moins de trajet**.
+:::
+
+**Le besoin.** Chaque collecte a un créneau donné par le donateur (« entre 9 h et 11 h ») et une durée de service (« 45 minutes »). Chaque équipe a des horaires (« de 9 h à 13 h ») et ne peut faire qu'une collecte à la fois, en comptant le trajet entre deux adresses. À la main, on place les collectes dans l'ordre de leurs créneaux, à la première équipe libre. Ça marche tant que le planning est léger. Dès qu'il se remplit, un choix fait trop tôt bloque une collecte qui n'avait qu'une seule place possible. F08 répond à une question simple : **comment placer le plus de collectes possible dans la journée, sans faire attendre les donateurs ?**
+
+**Ce que voit l'utilisateur.** Il choisit un jour (par exemple « mardi 15 décembre — 14 collectes ») et clique sur **Planifier**. Revive affiche :
+
+- le nombre de collectes placées (11 sur 14) et le temps de trajet total (58 minutes) ;
+- une **frise horaire par équipe** : les services en vert, le créneau du donateur en fond, les trajets et les attentes ;
+- les collectes non placées, avec la raison et ce qu'il faut faire (« créneau trop court : rappeler le donateur ») ;
+- un bouton **Comparer avec la méthode simple**, puis **Valider** (une tournée est créée pour chaque équipe) ou **Annuler**.
 
 **Comment ça marche, en quatre étapes.**
 
-1. **On reconstitue l'historique.** On reprend toutes les demandes passées des associations de la zone et on les additionne semaine par semaine. Exemple : « Paris Nord, vêtements : 5 objets la semaine du 2 novembre, 6 la semaine suivante… ».
-2. **On cherche la tendance et la saison.** L'algorithme trouve la formule qui colle le mieux à l'historique : un niveau de base, plus une tendance (la demande monte ou baisse doucement), plus une saison (un pic chaque année au même moment). C'est une **régression linéaire** : on cherche les nombres qui rendent les erreurs les plus petites possible.
-3. **On calcule ces nombres.** Cela revient à résoudre un petit système de 4 équations à 4 inconnues, avec la méthode du **pivot de Gauss** (celle qu'on apprend au lycée, programmée).
-4. **On prolonge la formule** sur les semaines à venir. Une prévision négative est remplacée par 0.
+1. **On lit les données du jour** : les collectes à planifier (position, créneau, durée) et les équipes disponibles (dépôt, horaires).
+2. **On sait vérifier la journée d'une équipe.** Pour un ordre de passage donné, on part du dépôt, on roule jusqu'à la collecte (à vol d'oiseau, à 20 km/h), on attend l'ouverture du créneau si on est en avance, on fait le service, et on repart. Si un service finit après la fermeture de son créneau, ou si l'équipe rentre au dépôt trop tard, cet ordre est impossible.
+3. **On cherche le meilleur planning.** Pour chaque collecte, on compte ses places possibles (quelle équipe, à quelle position dans la journée). On place d'abord **la plus contrainte**, celle qui a le moins de places. On essaie chacune de ses places, puis on passe à la suivante. Si un chemin mène à une impasse, on revient en arrière : c'est le **retour arrière**.
+4. **On s'arrête intelligemment.** On garde le meilleur planning trouvé, et on abandonne toute piste qui ne peut plus faire mieux : c'est l'**élagage**. Si la recherche dure plus de 2 secondes, on rend le meilleur planning trouvé, et l'écran le signale.
 
-### Ce qui se passe quand l'utilisateur clique sur « Prévoir »
+Le « meilleur » planning est celui qui **place le plus de collectes**. À égalité, c'est celui qui **roule le moins**. La distance sert donc deux fois : comme contrainte (l'équipe a-t-elle le temps d'y aller ?) et pour départager deux plannings.
 
-![Le trajet d'une demande de prévision, de l'écran à la base de données.](diagrammes/f01-parcours.svg){width=80%}
+### Ce qui se passe quand l'utilisateur clique sur « Planifier »
 
-::: lecture
-Les flèches pleines sont la demande qui part ; les flèches en pointillés sont la réponse qui revient. Le service est le chef d'orchestre : il récupère les demandes passées dans le socle (étapes 3 et 4), les donne à l'algorithme (étape 5) et renvoie le résultat à l'écran (étapes 7 et 8). L'algorithme ne connaît ni la base de données ni l'écran : on peut donc le tester seul.
-:::
-
-### Les pièces de l'algorithme
-
-![Qui fait quoi dans F01. En petit : le nom de la classe Java correspondante.](diagrammes/f01-pieces.svg){width=90%}
+![Le trajet d'une demande de planification, de l'écran à la base de données.](diagrammes/f08-parcours.svg){width=95%}
 
 ::: lecture
-On lit de haut en bas. Le chef d'orchestre fait travailler trois pièces, dans l'ordre : il reconstitue l'historique, fait la prévision, puis juge si elle est fiable. La règle simple (en orange) sert deux fois : elle remplace l'algorithme quand l'historique est trop court, et elle sert de point de comparaison pour juger la fiabilité. Chaque pièce fait une seule chose, ce qui permet de la tester seule.
+Les flèches pleines sont la demande ; les pointillés, la réponse. Le service lit les collectes du jour et les équipes dans le socle (étape 3), et les horaires des équipes dans la table propre à F08 (étape 4). L'algorithme calcule le planning (étapes 5 et 6). Le service l'enregistre comme « proposé » (étape 7) et le renvoie à l'écran, qui dessine la frise. L'algorithme ne connaît ni la base ni l'écran : on peut le tester seul.
 :::
 
-**Un exemple à la main.** Un historique de 4 semaines : 10, 12, 14, 16 objets. La demande augmente de 2 chaque semaine. L'algorithme trouve la formule « 10 + 2 × numéro de semaine » et prévoit donc **18** pour la semaine suivante. Une règle simple, « la moyenne des 4 dernières semaines », aurait prévu 13 : elle prend du retard dès que la demande change.
+**Un exemple à la main.** Une équipe, deux collectes voisines (on ignore le trajet pour simplifier) :
 
-**Comment savoir si la prévision est fiable ?** On fait un test honnête. On cache les semaines les plus récentes (20 % de l'historique). On fait prévoir l'algorithme sans les voir. Puis on compare sa prévision à ce qui s'est vraiment passé. On fait la même chose avec la règle simple. L'erreur moyenne s'appelle la **MAE** : une MAE de 0,5 veut dire « on se trompe en moyenne d'un demi-objet par semaine ».
+![La méthode simple bloque B ; la recherche place B en premier, puis A.](diagrammes/f08-exemple.svg){width=85%}
 
-**Les résultats sur nos données (Paris Nord).**
-
-| Catégorie | Erreur de l'algorithme | Erreur de la règle simple | Conclusion |
+| Collecte | Créneau | Durée | Marge (créneau − durée) |
 |---|---|---|---|
-| Vêtements | **0,50** | 2,07 | l'algorithme est 4 fois plus précis : il a vu venir la hausse de l'hiver |
-| Linge de maison | **1,28** | 2,43 | l'algorithme gagne |
-| Vaisselle | 0,82 | **0,75** | la règle simple suffit : la demande ne change pas, il n'y a rien à prévoir |
+| A | 9 h – 12 h | 60 min | 2 h |
+| B | 9 h – 10 h | 60 min | **aucune** |
 
-C'est le résultat attendu : l'algorithme est utile quand il y a une saison ou une tendance, et inutile quand la demande est stable. L'écran l'indique clairement à l'utilisateur.
+- **Méthode simple.** A et B ouvrent toutes les deux à 9 h ; elle prend A en premier. A occupe 9 h – 10 h. B devrait finir avant 10 h : impossible. **1 collecte sur 2.**
+- **Recherche.** B n'a aucune marge : c'est la plus contrainte, elle passe d'abord. B de 9 h à 10 h, puis A de 10 h à 11 h. **2 collectes sur 2.**
 
-**La complexité.** La complexité dit comment le temps de calcul grandit quand les données grandissent. On note n le nombre de semaines d'historique (environ 105), d le nombre d'inconnues de la formule (4), h le nombre de semaines à prévoir, k la taille de la fenêtre de la règle simple (4).
+La méthode simple échoue parce qu'elle ne revient jamais sur un choix.
 
-**En résumé : la réponse est instantanée.** Pour une catégorie, apprendre la formule demande environ 105 × 4² ≈ 1 700 opérations, plus 4³ = 64 pour le pivot de Gauss. Pour une zone de 5 catégories, cela fait moins de 10 000 opérations. C'est pour cela que la prévision est recalculée à chaque demande, sans être enregistrée.
+**Les résultats sur nos données.** Nous avons ajouté une journée chargée à la démonstration : le mardi 15 décembre 2026, 14 collectes et 3 équipes (Nord de 8 h à 16 h, Est de 9 h à 13 h, Sud de 8 h à 17 h).
 
-Le détail, méthode par méthode, pour les lecteurs qui connaissent la notation O(…) :
-
-| Méthode (écrite par l'étudiant) | Ce qu'elle fait | Complexité |
-|---|---|---|
-| `Metriques.mae` | erreur moyenne | O(n) : une boucle sur les semaines |
-| `Metriques.rmse` | erreur quadratique moyenne | O(n) |
-| `MoyenneMobile.prevoir` | règle simple | O(k) : on ne lit que les 4 dernières semaines |
-| `SystemeLineaire.resoudre` | pivot de Gauss | O(d³) : trois boucles imbriquées sur les 4 inconnues |
-| `RegressionLineaire.coefficients` | trouve la formule | O(n·d²) pour additionner les données, puis O(d³) pour résoudre |
-| `RegressionLineaire.prevoir` | prolonge la formule | O(n·d² + d³) pour apprendre, puis O(d) par semaine prévue |
-| `EvaluateurTemporel.evaluer` | test sur les semaines cachées | O(n·d² + d³) : une régression, une règle simple, puis les erreurs |
-
-**Les cas particuliers.**
-
-- **Une zone sans historique** (Paris Centre n'a aucune association) : on prend la moyenne des prévisions des autres zones.
-- **Un historique trop court** (moins de 12 semaines, comme le sport à Paris Sud) : on utilise la règle simple, car 12 semaines ne suffisent pas à reconnaître une saison.
-- **La semaine en cours** : on l'ignore, car elle n'est pas finie. Le lundi, elle ne contient qu'une journée de demandes, ce qui fausserait le calcul.
-
-**Les données utilisées.** Nos données de démonstration ne couvraient que quelques jours : impossible d'y voir une saison. Nous avons donc **fabriqué deux ans d'historique** (2 043 demandes), avec des saisons réalistes : plus de vêtements en hiver, plus de vélos au printemps. Ces données sont **inventées** : elles prouvent que l'algorithme marche, pas qu'il prévoit la vraie demande.
-
-**Les tests.** 64 tests automatiques vérifient F01. Exemples : la série 10, 12, 14, 16 donne bien 18 ; une prévision n'est jamais négative, même sur 200 séries tirées au hasard ; une zone inconnue renvoie une erreur claire ; les semaines cachées ne sont jamais montrées à l'algorithme pendant l'apprentissage.
-
-**Les limites.**
-
-- Les données sont inventées : on ne peut pas annoncer de précision réelle.
-- La formule ne connaît qu'un pic par an : une catégorie avec deux pics (printemps et automne) serait mal prévue.
-- On prévoit les demandes exprimées par les associations, pas les besoins qu'elles n'ont pas déclarés.
-
-**Part de l'IA.** 
-
-| Compétence | Part IA | Plafond | Commentaire |
-|--------------|---------|---------|----------------------------------------------------|
-| Idéation | 30 % | 30 % | L'idée, l'approche (régression comparée à une baseline), la mesure et les cas limites viennent de la proposition de l'équipe. J'ai décidé d'utiliser les besoins du socle comme historique. L'IA a proposé la modélisation de la saison par sinus et cosinus. |
-| Conception | 25 %  | 30 % |Respect de l'architecture hexagonale proposé par le template du prof. L'IA m'a proposé plusieurs design patterns avec les pour et les contre et j'ai choisi le pattern Strategy.  |
-| Spécification | 40 %  | 40 % | Critères d'acceptation rédigés avec l'aide de l'IA, puis relus, ajustés et validés selon les règles et cas limites de F01. |
-| Algorithmique | 25% | 30 % | Ce sont des algorithme que j'ai eu a mettre en place lors de ma licence en informatique l'IA a  surtout servi a passer de pseudo code / python -> java  |
-| Validation | 30 % | 20 % | Scénario joué de bout en bout et vérifications effectuées ; l'IA a aidé à structurer les jeux de test et contrôles. |
-| Code | 75 %  | 70 % |  |
-| Tests | 55 %  | 60 % | Les cas de test ont été définis par moi-même pour identifier les potentielles failles et les limites du code ; exécution et relecture assurées (avec appui de l'IA pour la rédaction/mise en forme)  |
-| CI/CD | 0 % | 80 % | pas de changement |
-| Rédaction | 70 % | 70 % | l'IA a beaucoup aidé à la rédaction notamment de la java doc des commentaires de codes pour faciliter la relecture par mes collègues  |
-| Débogage | 60 % | 70 % | import manquant signalé par l'IA ; builds, échecs et lancement diagnostiqués par moi même  |
-
-## F02 — Correspondance entre objets et demandes — Camilia SABA
-
-::: enbref
-F02 décide **à quelle association donner chaque lot d'objets** en stock. Parmi toutes les combinaisons possibles, elle choisit celle qui sert le mieux l'ensemble des associations : d'abord les plus urgentes, puis les plus proches. Le responsable voit le plan dans un tableau et sur une carte, puis il le valide ou l'annule.
-:::
-
-**Le besoin.** Revive a des lots en stock (14 pulls, une table basse, 18 verres…). Des associations expriment des besoins (« 40 vêtements avant le 15 décembre », « 5 meubles »…). À la main, on donne chaque lot à l'association qui semble la meilleure sur le moment. Mais quand plusieurs lots visent les mêmes associations, un bon choix pour un lot peut en bloquer un bien meilleur pour un autre. F02 répond à une question simple : **quel lot donner à quelle association pour servir au mieux tout le monde ?**
-
-**Ce que voit l'utilisateur.** Il ouvre F02 et clique sur **Calculer un plan**. Revive affiche :
-
-- le tableau des attributions : lot, association, besoin, distance, coût et son détail ;
-- les lots qui n'ont trouvé aucune association, en gris ;
-- une carte, avec un trait de chaque lot vers son association ;
-- deux boutons : **Valider** (les lots passent au statut « affecté ») et **Annuler** (rien ne change).
-
-**Comment ça marche, en trois étapes.**
-
-1. **On garde ce qui peut être donné.** Ce sont les lots en stock, sauf ceux à réparer ou hors d'usage, et les besoins ouverts dont la date limite n'est pas passée. Un lot va en entier à un seul besoin, de la même catégorie.
-2. **On donne un coût à chaque paire (lot, besoin)**, entre 0 (idéal) et 1 (mauvais). Il mélange trois critères : 50 % pour la priorité du besoin, 30 % pour la distance (rapportée à 20 km), 20 % pour le délai avant la date limite.
-3. **On cherche la meilleure combinaison** avec l'**algorithme hongrois**. Parmi toutes les façons de donner chaque lot à un besoin différent, il trouve celle dont le coût total est le plus petit, sans avoir à les essayer toutes.
-
-**Un exemple chiffré (calcul du 30 novembre 2026).** Les 14 pulls ont été donnés rue du Commerce (15e). Deux associations veulent des vêtements :
-
-| Association | Priorité | Distance | Date limite | Coût |
+| Méthode | Collectes placées | Trajet total | Pistes examinées | Temps de calcul |
 |---|---|---|---|---|
-| Les Petits Pas | 1, urgent → 0 | 4,7 km → 0,23 | dans 15 jours → 0,24 | 0,5 × 0 + 0,3 × 0,23 + 0,2 × 0,24 = **0,12** |
-| Seconde Chance | 2 → 0,25 | 8,1 km → 0,40 | aucune → 1 | 0,5 × 0,25 + 0,3 × 0,40 + 0,2 × 1 = 0,45 |
+| Méthode simple | 10 / 14 | 116 min | 1 | 1 ms |
+| Recherche | **11 / 14** | **58 min** | 343 | quelques ms |
 
-Les pulls vont donc aux Petits Pas : l'association est plus urgente, plus proche, et sa date limite approche.
+La méthode simple envoie l'équipe Est, partie du dépôt Nord, faire une collecte rue de Tolbiac, au sud : elle traverse Paris et ne peut plus servir le nord-est. La recherche garde l'équipe Est au nord-est. Elle a examiné toutes les pistes utiles : **c'est le meilleur planning possible** pour ce jour. Les 3 collectes restantes ont chacune leur raison : un créneau trop court (rue Mouffetard : 30 minutes pour 45 minutes de service), une collecte à 18 h, quand aucune équipe ne travaille (rue de Vaugirard), et un conflit (avenue des Gobelins, faisable seule mais pas en même temps que ses voisines).
 
-**Pourquoi pas une méthode plus simple ?** Trois lots, trois besoins, avec ces coûts :
+**La complexité.** On note n le nombre de collectes du jour et e le nombre d'équipes.
 
-|  | B1 | B2 | B3 |
-|---|---|---|---|
-| **L1** | 1 | 2 | 9 |
-| **L2** | 2 | 9 | 9 |
-| **L3** | 9 | 9 | 3 |
-
-La méthode simple, « chaque lot prend à son tour le besoin libre le moins cher », donne L1→B1 (1), L2→B2 (9), L3→B3 (3) : total **13**. L'algorithme hongrois trouve L1→B2, L2→B1, L3→B3 : total **7**. L1 avait une bonne solution de repli (B2), alors que L2 n'avait que B1. Prendre B1 tout de suite était une erreur que la méthode simple ne voit pas.
-
-**Comment fonctionne l'algorithme hongrois.**
-
-1. On range les coûts dans un tableau carré : une ligne par lot, une colonne par besoin. On complète par des cases à 0. Une paire interdite (catégories différentes) reçoit un coût très élevé.
-2. On soustrait le plus petit nombre de chaque ligne, puis de chaque colonne. Des zéros apparaissent. La meilleure combinaison ne change pas, car chaque combinaison prend une case par ligne : toutes baissent d'autant.
-3. On cherche un zéro par ligne et par colonne. S'il en manque, on ajuste le tableau avec le plus petit nombre non couvert, et on recommence.
-4. Les zéros retenus donnent la meilleure combinaison.
-
-**Les résultats sur nos données de démonstration.** Les 4 lots en stock trouvent tous une association :
-
-| Lot | Association | Distance | Coût |
-|---|---|---|---|
-| Tablettes tactiles (×2) | Connexions Pour Tous | 6,5 km | 0,30 |
-| Pulls en laine (×14) | Les Petits Pas | 4,7 km | 0,12 |
-| Table basse (×1) | Toit Partagé | 4,5 km | 0,20 |
-| Verres à eau (×18) | La Maison Solidaire | 7,0 km | 0,56 |
-
-Après validation, les 4 lots passent « affecté ». Aucun besoin n'est entièrement couvert, car les lots sont plus petits que les demandes : les besoins restent ouverts pour un prochain calcul. Dans la démonstration, chaque lot est seul dans sa catégorie, donc la méthode simple ferait aussi bien. La concurrence entre lots est démontrée par les tests ; une démonstration avec 3 lots de mobilier est prévue.
-
-**La complexité.** On note n le plus grand des deux nombres : nombre de lots ou nombre de besoins.
-
-**En résumé : la réponse est instantanée.** Sur la démonstration, n = 13 (4 lots, 13 besoins), soit au pire environ 13⁴ ≈ 28 600 opérations. Essayer toutes les combinaisons demanderait 13! ≈ 6 milliards de cas.
+**En résumé : la réponse est quasi instantanée, grâce aux astuces de la recherche.** Sans elles, il faudrait essayer jusqu'à (n + e + 1)ⁿ plannings, soit environ 4 × 10¹⁷ pour notre journée de 14 collectes. En plaçant d'abord la collecte la plus contrainte et en abandonnant les pistes sans espoir, la recherche n'en examine que 343. La limite de 2 secondes garantit une réponse même un jour beaucoup plus chargé.
 
 | Méthode | Ce qu'elle fait | Complexité |
 |---|---|---|
-| `CalculateurCout.cout` | coût d'une paire (lot, besoin) | O(1) |
-| `Apparieur.apparier` | filtre, construit le tableau des coûts, traduit le résultat | O(lots × besoins), plus l'algorithme |
-| `AlgorithmeHongrois.reduire` | soustrait les minimums des lignes et des colonnes | O(n²) |
-| `AlgorithmeHongrois.resoudre` | algorithme hongrois, méthode par étapes | O(n⁴) dans cette version simple ; O(n³) en version optimisée |
+| `TempsTrajet.minutes` | temps de trajet entre deux adresses | O(1) |
+| `JourneeEquipe.calculer` | vérifie la journée d'une équipe et calcule les heures | O(k) pour k collectes |
+| `PlanificateurGlouton.planifier` | méthode simple | O(n² · e) |
+| `PlanificateurRecherche` (une étape) | compte les places de chaque collecte restante | O(n² · (n + e)) |
+| `PlanificateurRecherche.planifier` | recherche complète | O((n + e + 1)ⁿ) au pire : exponentiel, d'où l'élagage et la limite de temps |
 
 **Les cas particuliers.**
 
-- **Un lot sans besoin de sa catégorie** : il apparaît « non attribué », en gris.
-- **Un lot à réparer ou hors d'usage** : il n'est jamais proposé (la réparation relève de F10).
-- **Un besoin dont la date limite est passée** : il est ignoré. Un besoin sans date limite compte comme « pas urgent ».
-- **Rien à attribuer** : le plan est vide, sans erreur.
-- **Valider un plan déjà validé**, ou dont un lot n'est plus en stock : un message d'erreur s'affiche et rien n'est modifié.
-- **Une égalité de coût** : on départage par numéro, pour que le résultat soit toujours le même.
+- **Un créneau plus court que la durée de service** : la collecte est non planifiée, avec la raison « créneau trop court ».
+- **Une collecte en dehors des horaires de toutes les équipes** : non planifiée, raison « hors des horaires des équipes ».
+- **Une équipe en avance** : elle attend l'ouverture du créneau (en pointillés orange sur la frise).
+- **Un jour sans collecte** : planning vide, sans erreur.
+- **Valider deux fois le même planning**, ou une collecte modifiée entre-temps : message d'erreur, et rien n'est modifié.
 
-**Les tests.** 55 tests automatiques vérifient F02 et couvrent 99 % de son code. Exemples : l'exemple à la main donne bien 7 ; sur 300 tableaux tirés au hasard, l'algorithme trouve toujours le même coût que l'essai de toutes les combinaisons ; un lot à réparer n'apparaît jamais ; valider deux fois le même plan renvoie une erreur. Un test échoue bien quand on casse volontairement l'algorithme, et le scénario complet a été joué dans l'application.
+**Les données utilisées.** F08 lit les collectes, les équipes et les dépôts dans le socle commun. Elle ajoute ses propres tables (script `V108`) : les horaires des équipes (8 h – 17 h par défaut), les plannings calculés, les passages placés et les collectes non planifiées. À la validation, elle crée une tournée par équipe dans le socle, avec l'origine « F08 », et les collectes passent au statut « planifiée ».
 
-**Les limites.**
-
-- Un besoin reçoit au plus un lot par plan : un gros besoin (40 vêtements) peut demander plusieurs calculs.
-- La distance est à vol d'oiseau, pas par la route. F04 pourrait fournir la distance routière.
-- Une catégorie ne peut pas en remplacer une autre (du linge pour des vêtements) : piste d'amélioration.
-- La taille du lot n'entre pas dans le coût : un petit lot peut aller à une grosse demande.
-
-**Part de l'IA.** 
-
-| Compétence | Part IA | Plafond | Commentaire |
-|--------------|---------|---------|----------------------------------------------------|
-| Idéation | 50 %  | 30 % | L'IA a posé les questions et proposé des options ; j'ai choisi. Mes idées : catégories substituables (gardées pour plus tard), retirer l'écart de quantité, ajouter la date limite, afficher les lots non attribués. |
-| Conception | 50 %  | 30 % | Mes premières décisions ont souvent suivi l'IA. Les suivantes sont mes choix : table des lots non attribués, distance fixe de 20 km, délai relatif, méthode par étapes, tableau et carte. Les classes ont été dessinées par l'IA. |
-| Spécification | 45 %  | 40 % | J'ai écrit les critères d'acceptation, corrigés à la marge, et choisi le comportement dans les cas limites. |
-| Algorithmique | 75 %  | 30 % | J'ai déroulé à la main la méthode simple et l'optimale (13 contre 7), choisi la méthode par étapes et écrit l'étape 1. L'IA a écrit les étapes suivantes et l'assemblage, à ma demande. |
-| Validation | 30 %  | 20 % | Fiche validée par un membre de l'équipe ; scénario joué dans l'application. |
-| Code | 95 %  | 70 % | Premier jet de l'IA (base de données, serveur, API, écran, carte), relu par moi. |
-| Tests | 80 %  | 60 % | Tests écrits par l'IA. Les cas limites et l'exemple 3×3 viennent de moi ; j'ai vérifié qu'un test échoue quand on casse l'algorithme. |
-| CI/CD | 0 % | 80 % | pas de changement |
-| Rédaction | 85 %  | 70 % | Fiche et section rédigées par l'IA à partir de mes décisions et formulations. |
-| Débogage | 80 %  | 70 % | L'IA a corrigé mon premier essai de l'étape 1, puis j'ai écrit la partie sur les colonnes. |
-
-## F03 — Regroupement géographique des collectes — Jorys KANCEL
-
-::: enbref
-F03 **regroupe automatiquement les collectes proches les unes des autres**. Les adresses voisines forment des zones colorées sur une carte ; les adresses trop isolées sont signalées à part. Elle utilise l'algorithme **DBSCAN**, qui forme des groupes là où les points sont serrés.
-:::
-
-**Le besoin.** Chaque semaine, des particuliers proposent des dons à différentes adresses dans Paris. Si l'on planifie les passages dans l'ordre d'enregistrement, un camion risque de traverser plusieurs fois la ville pour des collectes pourtant voisines. F03 répond à une question simple : **quelles collectes sont assez proches pour être faites ensemble, et lesquelles sont isolées ?** Elle prépare le terrain avant le calcul des itinéraires (F04) et le chargement des camions (F05).
-
-**Ce que voit l'utilisateur.** Le responsable de collecte ouvre l'écran F03 :
-
-1. **À l'ouverture**, une carte affiche toutes les collectes à planifier, en vert. Un clic sur un point montre son adresse.
-2. **En cliquant sur « Activer le regroupement »**, les collectes d'une même zone prennent la même couleur (Zone n° 1, Zone n° 2…). Les points isolés apparaissent en gris. Sous la carte, une liste détaille chaque zone, avec ses collectes triées par jour puis par créneau.
-3. **En cliquant sur « Revenir aux points bruts »**, la carte revient à l'affichage de départ, sans nouveau calcul.
-
-**Comment ça marche, en quatre étapes.**
-
-1. **On récupère les collectes à planifier**, chacune avec sa position GPS (latitude, longitude).
-2. **On repère les points « noyaux ».** Pour chaque collecte, on calcule la distance à vol d'oiseau vers les autres. Si une collecte a au moins 2 voisines à moins de 1,5 km, c'est un **point noyau** : elle ouvre une zone.
-3. **On étend chaque zone de proche en proche.** Les voisins d'un point noyau rejoignent sa zone. Si un voisin est lui-même un point noyau, ses propres voisins rejoignent aussi la zone, et ainsi de suite.
-4. **On met à part les points isolés.** Une collecte qui n'est proche d'aucun point noyau est classée « isolée ».
-
-### Ce qui se passe quand l'utilisateur clique sur « Activer le regroupement »
-
-![Le trajet d'une demande de regroupement, de l'écran aux données du socle.](diagrammes/f03-parcours.svg){width=75%}
-
-::: lecture
-Les flèches pleines sont la demande ; les pointillés, la réponse. Le service lit les collectes à planifier dans le socle (étape 3), les donne à DBSCAN (étapes 4 et 5), puis renvoie les zones à l'écran, qui colorie la carte. L'algorithme ne connaît ni la base ni l'écran : on peut le tester seul.
-:::
-
-### Les pièces de l'algorithme
-
-![Qui fait quoi dans F03. En petit : le nom de la classe Java correspondante.](diagrammes/f03-pieces.svg){width=80%}
-
-::: lecture
-Le chef d'orchestre applique les réglages (rayon de 1,5 km, au moins 2 points) et lance l'algorithme, qui produit le résultat : des zones numérotées et une liste de points isolés. L'algorithme ne modifie jamais les collectes du socle : il tient à part sa propre liste de « déjà vu ».
-:::
-
-**Un exemple à la main.** Quatre collectes, avec les réglages par défaut (1,5 km, 2 points) :
-
-| Collecte | Quartier | Distance de Châtelet | Distance d'Hôtel de Ville | Résultat |
-|---|---|---|---|---|
-| COL-01 | Châtelet | 0 km | 0,43 km | Zone n° 1 (point noyau) |
-| COL-02 | Hôtel de Ville | 0,43 km | 0 km | Zone n° 1 (point noyau) |
-| COL-03 | Bastille | 1,72 km | 1,29 km | Zone n° 1 (rattachée par Hôtel de Ville) |
-| COL-04 | La Défense | 8,80 km | 9,15 km | isolée |
-
-Bastille est à 1,72 km de Châtelet : seule avec Châtelet, elle serait trop loin. Mais elle est à 1,29 km d'Hôtel de Ville, déjà dans la zone n° 1 : DBSCAN l'ajoute à la zone. La Défense n'a aucun voisin à moins de 1,5 km : elle reste isolée.
-
-**Comment juger le résultat ?** On regarde quatre indicateurs simples :
-
-| Indicateur | Ce qu'il mesure | Sur l'exemple |
-|---|---|---|
-| Zones formées | nombre de groupes de collectes proches | 1 |
-| Collectes regroupées / isolées | combien sont dans une zone, combien à part | 3 / 1 |
-| Taux de regroupement | part des collectes dans une zone | 75 % |
-| Règle de voisinage respectée | chaque point d'une zone est à 1,5 km au plus d'un autre point de la zone | 3 / 3 |
-
-**La complexité.** On note n le nombre de collectes à regrouper.
-
-**En résumé : le calcul est instantané.** Sur une semaine typique (20 à 200 collectes), l'algorithme compare au plus n² paires de points, soit entre 400 et 40 000 calculs de distance : moins d'une milliseconde. C'est pour cela que le regroupement est calculé à la demande, sans être enregistré.
-
-| Méthode | Ce qu'elle fait | Complexité |
-|---|---|---|
-| `Coordonnees.distanceKm` | distance entre deux points GPS | O(1) |
-| `AlgorithmeDbscan.trouverVoisins` | collectes à moins de 1,5 km | O(n) |
-| `AlgorithmeDbscan.etendreGroupe` | étend une zone de proche en proche | O(n²) au pire |
-| `AlgorithmeDbscan.regrouper` | regroupement complet | temps O(n²), mémoire O(n) |
-| `comparerParDateEtHeure` (écran) | trie les collectes d'une zone | O(k log k) pour une zone de k collectes |
-
-**Les cas particuliers.**
-
-- **Aucune collecte à planifier** : zéro zone, zéro point isolé, sans erreur.
-- **Toutes les collectes éloignées** : aucune zone ; toutes apparaissent dans « Points isolés ».
-- **Un point de bord examiné avant son noyau** : il est d'abord classé isolé, puis rattaché à la zone quand le noyau voisin l'atteint.
-- **Réglages incorrects** (rayon nul ou négatif, moins d'1 point) : refusés immédiatement avec un message d'erreur.
-- **Collectes déjà planifiées ou terminées** : ignorées.
-
-**Les données utilisées.** F03 n'ajoute aucune table : elle lit les collectes, leurs adresses, leurs positions GPS et leurs créneaux dans le socle commun. Elle réutilise le calcul de distance du socle. Elle ne modifie rien en base : le responsable reste libre de planifier ses tournées.
-
-**Les tests.** Sept scénarios automatiques vérifient F03. Exemples : des collectes proches et un point éloigné donnent une zone et un point isolé ; un point relais rattache un point indirect à la même zone ; deux quartiers éloignés donnent deux zones ; une liste vide ne provoque pas d'erreur ; des réglages incorrects sont refusés ; seules les collectes à planifier sont prises en compte. Un test global vérifie aussi que l'algorithme ne dépend ni de Spring ni de la base.
+**Les tests.** 44 tests automatiques vérifient F08. Exemples : l'exemple A/B donne bien 1 sur 2 pour la méthode simple et 2 sur 2 pour la recherche ; sur 300 petits cas tirés au hasard, la recherche trouve toujours le même résultat que l'essai de toutes les combinaisons ; sur 100 cas plus gros, elle ne fait jamais moins bien que la méthode simple ; chaque planning est revérifié par un contrôleur indépendant (créneaux, trajets, horaires) ; l'API renvoie les bons chiffres sur la journée du 15 décembre. Quand on casse volontairement l'élagage, 3 tests échouent aussitôt.
 
 **Les limites.**
 
-- La distance est à vol d'oiseau : un fleuve ou un sens unique peut allonger le trajet réel (F04 pourra compléter).
-- Le regroupement est seulement géographique : il ne tient compte ni du poids des lots (F05) ni des créneaux horaires.
-- L'écran utilise les réglages par défaut (1,5 km, 2 points) ; l'API accepte d'autres valeurs, mais il n'y a pas encore de curseur.
-- Au-delà de quelques milliers de collectes, la comparaison de toutes les paires deviendrait lente ; il faudrait un index géographique.
+- Le trajet est calculé à vol d'oiseau, à vitesse constante. F04 pourra fournir la vraie durée par la route en v1.0.0.
+- On ne tient pas compte de l'effectif ni des compétences des équipes (F07), ni de la place dans les véhicules (F05).
+- Les horaires d'une équipe sont les mêmes tous les jours : pas de pause ni de congé.
+- Au-delà de 2 secondes de calcul, le planning rendu est le meilleur trouvé, sans garantie d'être optimal.
 
-**Part de l'IA.** L'IA a aidé à organiser le code en couches, à écrire les classes Java et JavaScript, et à corriger les erreurs de compilation et de configuration.
-
-| Compétence | Part IA | Plafond | Commentaire |
-|--------------|---------|---------|----------------------------------------------------|
-| Idéation | 20 % | 30 % | Choix du regroupement par densité (DBSCAN), de la bascule sur la carte et du tri des zones par date. |
-| Conception | 25 % | 30 % | Découpage en couches dans `regroupement/`, réutilisation des données du socle, réponses séparées. |
-| Spécification | 30 % | 40 % | Contrat de l'API `/api/v1/regroupements`, cas limites, fiche technique. |
-| Algorithmique | 25 % | 30 % | DBSCAN avec une file d'attente, gestion des points de bord, distance du socle. |
-| Validation | 15 % | 20 % | Exécution locale, essais sur la carte, vérification du build. |
-| Code | 65 % | 70 % | Aide importante pour les classes Java, l'API et la carte en JavaScript. |
-| Tests | 55 % | 60 % | Cas de test unitaires, cas normaux et cas limites. |
-| CI/CD | 10 % | 80 % | Vérification des règles d'architecture et commandes Git. |
-| Rédaction | 60 % | 70 % | Structure de la documentation et mise en forme du bilan. |
-| Débogage | 60 % | 70 % | Nom de fichier Java, format JSON entre écran et serveur, déclaration du service Spring. |
-
-## F04 — Plus court itinéraire entre deux lieux — Sarah METREF
-
-::: enbref
-F04 calcule **le vrai trajet en voiture entre deux lieux** de Revive : un dépôt, un point de collecte ou une association. Elle utilise les rues réelles de Paris (OpenStreetMap) et l'algorithme de **Dijkstra**, ou sa variante **A\***. Entre nos deux dépôts, la route fait 9,1 km contre 7,1 km à vol d'oiseau, et A\* trouve le même trajet que Dijkstra en explorant 6 fois moins de carrefours.
-:::
-
-**Le besoin.** Le socle connaît la position GPS de chaque lieu : il sait calculer une distance à vol d'oiseau. Mais un camion suit les rues, respecte les sens uniques et va plus vite sur les grands boulevards. À Paris, la route réelle est souvent 30 % plus longue que la ligne droite. F04 répond à une question simple : **quel est le trajet le plus court, ou le plus rapide, d'un lieu à un autre, et combien de kilomètres et de minutes faut-il ?** C'est aussi la base des distances pour F06 (tournée), F11 (replanification) et F15 (comparaison de plans).
-
-**Ce que voit l'utilisateur.** Il choisit un départ (Dépôt Nord), une arrivée (Dépôt Sud), un critère (« plus court » ou « plus rapide ») et un algorithme (Dijkstra ou A\*). Revive affiche :
-
-- le trajet en rouge sur une carte de Paris ;
-- la distance (9,12 km), la durée estimée (18,2 min) et le nombre de tronçons de rue parcourus ;
-- le nombre de carrefours que l'algorithme a dû explorer ;
-- avec le bouton **Comparer**, Dijkstra et A\* côte à côte sur le même trajet.
-
-**Comment ça marche, en quatre étapes.**
-
-1. **On récupère les rues de Paris, une seule fois, à l'avance.** Un petit programme télécharge les grandes rues depuis OpenStreetMap, la carte libre. Il garde les **carrefours** et les **tronçons** (les morceaux de rue entre deux carrefours), avec leur longueur, leur sens de circulation et leur vitesse autorisée. Résultat : 6 949 carrefours et 10 726 tronçons.
-2. **On raccroche chaque lieu au réseau.** Un dépôt n'est pas exactement sur un carrefour : on le relie au carrefour le plus proche. Un lieu à plus de 1 km de toute route est refusé.
-3. **On cherche le plus court chemin avec Dijkstra.** On part du départ et on avance « en cercle », toujours vers le carrefour le plus proche pas encore visité, en notant par où on est arrivé. Dès que l'arrivée est atteinte, on est sûr d'avoir le chemin le plus court. Une **file de priorité** donne toujours le carrefour le plus proche sans tout parcourir.
-4. **On assemble l'itinéraire** : l'accès du lieu au premier carrefour, le chemin trouvé, puis l'accès du dernier carrefour à l'arrivée. On en déduit la distance, la durée et le tracé.
-
-**Et A\* ?** A\* est un Dijkstra « qui sait où il va ». Au lieu d'avancer en cercle dans toutes les directions, il avance d'abord vers l'arrivée, en se guidant sur la distance à vol d'oiseau. Aucune route n'étant plus courte que la ligne droite, ce guide ne se trompe jamais par excès : A\* trouve exactement le même trajet que Dijkstra, mais plus vite.
-
-### Ce qui se passe quand l'utilisateur clique sur « Calculer »
-
-![Le trajet d'une demande d'itinéraire, de l'écran à la base de données.](diagrammes/f04-parcours.svg){width=80%}
-
-::: lecture
-Les flèches pleines sont la demande ; les pointillés, la réponse. Le service récupère la position des deux lieux dans le socle (étape 3) et le réseau routier (étape 4), qui n'est lu qu'une fois puis gardé en mémoire. L'algorithme reçoit les deux carrefours et renvoie le chemin (étapes 5 et 6). Il ne connaît ni la base ni l'écran : on peut le tester seul.
-:::
-
-**Les pièces de l'algorithme.** `ItineraireService` est le chef d'orchestre : il retrouve les deux lieux, les raccroche au réseau (`GrapheRoutier`), cherche le chemin (`Dijkstra` ou `AEtoile`), puis assemble le résultat (`Itineraire`). Dijkstra et A\* partagent le même squelette, la file de priorité (`RechercheParFilePriorite`) : seule change la façon de choisir le prochain carrefour.
-
-**Un exemple à la main.** Ce petit réseau sert aussi dans les tests automatiques.
-
-![Le réseau de l'exemple : 5 carrefours. La route A–C est un grand axe rapide, mais plus long.](diagrammes/f04-exemple.svg){width=60%}
-
-On cherche le chemin le plus court de A à C :
-
-| Étape | Carrefour visité | Ce qu'on découvre | Meilleure distance connue |
-|---|---|---|---|
-| 1 | A (0 m) | B à 450 m, C à 1 024 m par le grand axe | B : 450 · C : 1 024 |
-| 2 | B (450 m) | C à 450 + 450 = 900 m, mieux que 1 024 : on corrige | C : 900 |
-| 3 | C (900 m) | c'est l'arrivée : on s'arrête | — |
-
-Résultat : A → B → C, **900 m**. Pour le trajet le plus rapide, le grand axe gagne : A → C en 53 secondes, contre 162 en passant par B. De D à A, il n'existe aucun chemin : D est au bout d'un sens unique.
-
-**Les résultats sur le vrai réseau de Paris.** Du Dépôt Nord (rue de l'Ourcq) au Dépôt Sud (rue de Tolbiac), 7,12 km à vol d'oiseau :
-
-| Critère | Algorithme | Distance | Durée | Carrefours explorés | Temps de calcul |
-|---|---|---|---|---|---|
-| Plus court | Dijkstra | 9,12 km | 18,2 min | 4 672 | 11 ms |
-| Plus court | A\* | 9,12 km | 18,2 min | **722** | 3 ms |
-| Plus rapide | Dijkstra | 12,44 km | 17,3 min | 5 194 | 12 ms |
-| Plus rapide | A\* | 12,44 km | 17,3 min | **3 294** | 9 ms |
-
-Trois constats. La route réelle est 28 % plus longue que la ligne droite : c'est pour cela que F04 est utile. Le trajet le plus rapide fait 3 km de plus, mais fait gagner une minute grâce aux grands axes. A\* explore 6 fois moins de carrefours que Dijkstra pour le même résultat. Les 20 lieux de démonstration sont tous à moins de 260 m d'une route, et les 400 trajets possibles entre eux existent tous.
-
-**La complexité.** On note V le nombre de carrefours (6 949) et E le nombre de tronçons (10 726).
-
-**En résumé : la réponse est instantanée.** Dijkstra visite chaque carrefour et chaque tronçon au plus une fois ; la file de priorité coûte environ log V ≈ 13 opérations à chaque passage. Cela fait au pire (6 949 + 10 726) × 13 ≈ 230 000 opérations, soit quelques millisecondes. Sans file de priorité, il en faudrait 6 949² ≈ 48 millions.
-
-| Méthode | Ce qu'elle fait | Complexité |
-|---|---|---|
-| `GrapheRoutier` (construction) | range les tronçons par carrefour de départ | O(V + E) |
-| `GrapheRoutier.noeudLePlusProche` | raccroche un lieu au réseau | O(V) |
-| `Dijkstra.rechercher` | plus court chemin | O((V + E) log V) |
-| `AEtoile.rechercher` | idem, guidé vers l'arrivée | O((V + E) log V) au pire, bien moins en pratique |
-| `Itineraire.assembler` | distance, durée, tracé | O(longueur du chemin) |
-
-**Pourquoi pas d'autres algorithmes ?** Bellman-Ford (O(V × E)) ne sert que si des distances peuvent être négatives, ce qui est impossible pour une route : il sert seulement de référence dans les tests. Floyd-Warshall (O(V³)) calcule toutes les paires d'un coup : 335 milliards d'opérations pour Paris, beaucoup trop.
-
-**Les cas particuliers.**
-
-- **Les sens uniques** : une rue à sens unique ne se parcourt que dans un sens (le réseau est un graphe orienté).
-- **Départ = arrivée** : chemin vide, distance 0.
-- **Aucun chemin possible** (carrefour isolé, bout de sens unique) : « itinéraire introuvable ».
-- **Un lieu à plus de 1 km de toute route** : refusé, car hors de la zone couverte.
-- **Un lieu ou un critère inconnu** : message d'erreur clair.
-- **Les bouts de rue coupés du reste** au bord de la carte : supprimés dès l'import.
-
-**Les données utilisées.** Le réseau routier est réel : il vient d'OpenStreetMap (© contributeurs OpenStreetMap, licence ODbL) et couvre les grands axes autour des lieux de démonstration. Il est stocké dans des tables propres à F04 (script `V104`). Les durées utilisent les vitesses autorisées (30 km/h dans la plupart des rues, 50 km/h sur les grands axes), sans la circulation.
-
-**Les tests.** 50 tests automatiques vérifient F04 et passent tous. Exemples : le petit réseau donne bien A → B → C et 900 m, et le grand axe en mode « plus rapide » ; un sens unique n'est jamais pris à l'envers ; sur 30 réseaux tirés au hasard, Dijkstra et A\* trouvent toujours la même distance que Bellman-Ford ; A\* explore moins de carrefours que Dijkstra ; l'API répond correctement dans chaque cas. Quand on casse volontairement A\*, 3 tests échouent aussitôt.
-
-**Les limites.**
-
-- Sur la carte, le trait relie les carrefours en ligne droite : il ne suit pas la courbe exacte des rues.
-- Pas de circulation, de feux, d'interdictions de tourner, ni de restrictions pour les camions (hauteur, poids).
-- Seuls les grands axes sont importés : l'accès entre un lieu et son carrefour est compté en ligne droite.
-- On ne peut pas taper une adresse libre : départ et arrivée sont choisis parmi les lieux de l'application.
-
-**Part de l'IA.** La version v0.1.0 de F04 a été produite avec une IA (Claude) le jour du rendu. Les valeurs sont donc au-dessus des plafonds sur presque toutes les compétences ; elles sont déclarées telles quelles, comme dans la fiche.
+**Part de l'IA.** F08 a été produite en grande partie avec une IA (Claude). Plusieurs compétences dépassent le plafond de l'équipe ; elles sont déclarées telles quelles, comme dans la fiche.
 
 | Compétence | Part IA | Plafond | Commentaire |
 |--------------|---------|---------|----------------------------------------------------|
-| Idéation | 40 %  | 30 % | Le choix d'OpenStreetMap et la reprise de mon projet de licence (graphe, rattachement au plus proche) viennent de moi. L'IA a signalé le piège d'un graphe où tous les lieux sont reliés entre eux. |
-| Conception | 85 %  | 30 % | Architecture proposée par l'IA sur le modèle du socle et de F01. |
-| Spécification | 90 %  | 40 % | Critères d'acceptation rédigés par l'IA, relus par moi. |
-| Algorithmique | 95 %  | 30 % | Dijkstra et A\* écrits par l'IA, à partir du principe de mon Dijkstra de licence, avec la file de priorité en plus. |
-| Validation | 60 %  | 20 % | Build, import réel et scénario joué de bout en bout sur ma machine. |
-| Code | 100 %  | 70 % | Écrit par l'IA. |
-| Tests | 100 %  | 60 % | Écrits par l'IA. |
+| Idéation | 25 % | 30 % | L'idée vient de l'équipe. L'IA a proposé le périmètre (créneaux, horaires des équipes, trajets) et la comparaison avec une méthode simple ; je l'ai validé. |
+| Conception | 25 % | 30 % ||Respect de l'architecture hexagonale proposé par le template du prof |
+| Spécification | 85 % | 40 % | Fiche et critères d'acceptation rédigés par l'IA, relus par moi. |
+| Algorithmique | 30 % | 30 % | Recherche avec retour arrière, heuristique de la plus contrainte et élagage écrits moi meme traduit en java et validé par l'ia. J'ai fait préciser le rôle de la distance. |
+| Validation | 20 % | 20 % | Build complet et scénario joué sur ma machine, après intégration de F06. |
+| Code | 70 % | 70 % |  |
+| Tests | 60 % | 60 % |Les cas de test ont été définis par moi-même pour identifier les potentielles failles et les limites du code ; exécution et relecture assurées (avec appui de l'IA pour la rédaction/mise en forme) |
 | CI/CD | 0 % | 80 % | Pas de changement. |
-| Rédaction | 95 %  | 70 % | Fiche et dossier rédigés par l'IA, relus par moi. |
-| Débogage | 90 %  | 70 % | Patch qui ne s'appliquait plus et serveur OpenStreetMap surchargé : diagnostiqués et corrigés par l'IA. |
+| Rédaction | 75 % | 70 % | l'IA a beaucoup aidé à la rédaction notamment de la java doc des commentaires de codes pour faciliter la relecture par mes collègues  |
+| Débogage | 70 % | 70 % | Fichiers posés sur main par erreur, remis sur une branche ; conflit api.js avec F06 résolu avec l'aide de l'IA. |
 
-## F05 — Répartition des objets dans les véhicules — Salekha FALL
+## F09 — Réapprovisionnement intelligent du stock — *responsable à indiquer*
 
-::: enbref
-F05 aide le responsable logistique à **répartir les lots dans les véhicules** sans dépasser leur capacité en poids ni en volume. Elle utilise **First Fit Decreasing** : on place d'abord les lots les plus lourds, chacun dans le premier véhicule où il rentre. **État en v0.1.0** : la sélection fonctionne, la génération du plan reste à corriger.
-:::
+*À compléter.*
 
-**Le besoin.** Les objets collectés n'ont pas tous le même poids ni le même volume. Un camion peut avoir encore de la place mais avoir atteint sa limite de poids. À l'inverse, il peut être léger mais plein. À la main, la répartition devient vite compliquée quand il y a beaucoup de lots et de véhicules. F05 répond à une question simple : **comment répartir les lots dans les véhicules disponibles en respectant leur capacité ?** Elle signale aussi les lots qui ne rentrent dans aucun véhicule.
+## F10 — Priorisation des objets à remettre en état — *responsable à indiquer*
 
-**Ce que voit l'utilisateur.** Il ouvre F05, voit les lots et les véhicules disponibles, en sélectionne certains, puis clique sur **Générer**. Le résultat attendu montre quel lot va dans quel véhicule, le poids et le volume utilisés, le taux de remplissage de chaque véhicule et les lots non affectés. *Dans la version actuelle, la consultation et la sélection fonctionnent ; la génération reste à corriger.*
-
-**Comment ça marche, en quatre étapes.**
-
-1. **On récupère les données.** Chaque lot a un poids et un volume ; chaque véhicule a une capacité maximale en poids et en volume.
-2. **On trie les lots** du plus lourd au plus léger.
-3. **On cherche un véhicule.** Pour chaque lot, on prend le premier véhicule dont le poids **et** le volume restants suffisent, puis on met à jour la place restante.
-4. **On construit le plan.** Un lot qui ne rentre dans aucun véhicule est noté « non affecté ». Le plan est enregistré pour être consulté plus tard.
-
-![Le principe de First Fit Decreasing, lot par lot.](diagrammes/f05-principe.svg){width=75%}
-
-::: lecture
-On lit de haut en bas. La boucle en pointillés se répète pour chaque lot. Un lot n'est « non affecté » que si aucun véhicule ne convient. Les deux limites, poids et volume, sont vérifiées en même temps.
-:::
-
-### Ce qui se passe quand l'utilisateur clique sur « Générer »
-
-![Le trajet d'une demande de chargement, de l'écran aux tables de F05.](diagrammes/f05-parcours.svg){width=75%}
-
-::: lecture
-L'écran envoie les lots et véhicules choisis. Le service lit leurs poids, volumes et capacités dans le socle (étape 3), les donne à l'algorithme (étapes 4 et 5), enregistre le plan dans les deux tables propres à F05 (étape 6), puis renvoie le résultat à l'écran. Ces deux tables, `plan_chargement` et `ligne_chargement`, sont créées par le script `V105__f05_chargement.sql`, sans toucher aux tables du socle.
-:::
-
-**Les pièces de l'algorithme.** `FirstFitDecreasing` organise le calcul. `ChargementVehicule` vérifie et met à jour la place restante d'un véhicule. `PlanChargement` regroupe le résultat, fait de plusieurs `LigneChargement` (une par lot).
-
-**Un exemple à la main.** Deux véhicules de 100 kg et 5 m³ chacun, et trois lots :
-
-| Lot | Poids | Volume | Où il va |
-|---|---|---|---|
-| Canapé | 60 kg | 3 m³ | véhicule 1 (il reste 40 kg et 2 m³) |
-| Armoire | 40 kg | 3 m³ | véhicule 2 : le poids rentrerait dans le véhicule 1, mais pas le volume |
-| Table | 30 kg | 2 m³ | véhicule 1 (il reste 10 kg et 0 m³) |
-
-Résultat : le véhicule 1 est rempli à 90 % en poids et 100 % en volume ; le véhicule 2 à 40 % et 60 %. Cet exemple montre pourquoi il faut vérifier le poids **et** le volume : en ne regardant que le poids, on aurait mis l'armoire dans le véhicule 1, qui aurait débordé.
-
-**Comment juger le résultat ?**
-
-| Indicateur | Ce qu'il mesure | Sur l'exemple |
-|---|---|---|
-| Véhicules utilisés | véhicules qui contiennent au moins un lot | 2 |
-| Lots affectés / non affectés | lots chargés, lots qui ne rentrent nulle part | 3 / 0 |
-| Remplissage en poids | poids chargé ÷ poids maximal | 65 % |
-| Remplissage en volume | volume chargé ÷ volume maximal | 80 % |
-| Limites respectées | poids et volume de chaque véhicule | 4 / 4 |
-
-Ces résultats sont calculés à la main, pas par l'application.
-
-**La complexité.** On note n le nombre de lots et m le nombre de véhicules.
-
-**En résumé : la réponse est instantanée.** Trier les lots coûte n log n opérations. Pour chaque lot, on peut parcourir tous les véhicules : n × m vérifications. Avec 50 lots et 10 véhicules, cela fait environ 800 opérations.
-
-| Opération | Complexité |
-|---|---|
-| Trier les lots | O(n log n) |
-| Garder les véhicules disponibles | O(m) |
-| Trier les véhicules (pour un ordre toujours identique) | O(m log m) |
-| Vérifier si un lot rentre | O(1) |
-| Chercher un véhicule pour chaque lot | O(n × m) |
-| Construire les lignes du plan | O(n) |
-
-Au total : O(n log n + m log m + n × m) en temps, O(n + m) en mémoire. First Fit Decreasing est une méthode simple qui évite d'essayer toutes les répartitions possibles.
-
-**Les cas particuliers.**
-
-- **Un lot trop lourd ou trop volumineux** pour tous les véhicules : il reste « non affecté ».
-- **Un véhicule indisponible** : il est exclu.
-- **Un véhicule plein** : on continue avec le suivant.
-- **Une capacité incorrecte** : elle est refusée.
-- **Un lot** ne peut pas être coupé en deux ni affecté deux fois.
-- **Une capacité atteinte exactement** est acceptée, si l'autre limite est aussi respectée.
-
-**Les données utilisées.** F05 lit les poids et volumes des lots, ainsi que la disponibilité et les capacités des véhicules, dans le socle commun. Le calcul ne change pas le statut des lots et ne réserve pas les véhicules : il propose une organisation du chargement.
-
-**Les tests.** Des tests unitaires vérifient l'algorithme : un lot qui rentre est affecté ; plusieurs lots ne dépassent pas les capacités cumulées ; un lot trop lourd est non affecté ; un véhicule indisponible est exclu ; une capacité atteinte exactement est acceptée ; le premier véhicule compatible est choisi ; aucun lot n'est affecté deux fois. Le build complet passe. *Une erreur subsiste à la génération du plan ; les tests de l'API restent à compléter, et le nombre exact de tests est à confirmer.*
-
-**Les limites.**
-
-- First Fit Decreasing ne garantit pas la meilleure répartition possible.
-- Le tri se fait par poids : le volume n'est pas pris en compte pour l'ordre des lots.
-- Les dimensions réelles, la fragilité, l'empilement, les distances et les émissions de CO₂ ne sont pas pris en compte.
-- La génération du plan de bout en bout reste à corriger.
-
-**Bilan v0.1.0.**
-
-| Élément | État |
-|---|---|
-| Fiche technique, script de base de données, classes du domaine | réalisés |
-| Algorithme, service, enregistrement, API | réalisés |
-| Écran : consultation et sélection | fonctionnels |
-| Build global | réussi |
-| Génération du plan de bout en bout | à corriger |
-
-**Part de l'IA.** ChatGPT et GitHub Copilot ont aidé à structurer la fiche, organiser le code, l'écrire et le déboguer.
-
-| Compétence | Part IA | Plafond | Commentaire |
-|--------------|---------|---------|----------------------------------------------------|
-| Idéation | à évaluer | 30 % | Règles discutées avec l'IA et validées par l'étudiante. |
-| Conception | à évaluer | 30 % | Organisation des classes, des tables et des couches. |
-| Spécification | à évaluer | 40 % | Fiche technique et critères d'acceptation. |
-| Algorithmique | à évaluer | 30 % | Structure de First Fit Decreasing et aide à la correction. |
-| Validation | à évaluer | 20 % | Commandes et vérifications manuelles, avec aide. |
-| Code | à évaluer | 70 % | Aide importante : Java, SQL, JavaScript et CSS. |
-| Tests | à évaluer | 60 % | Aide à la définition et à l'écriture des tests. |
-| CI/CD | à évaluer | 80 % | Aide pour Git et l'environnement existant. |
-| Rédaction | à évaluer | 70 % | Aide importante pour la documentation. |
-| Débogage | à évaluer | 70 % | Analyse et propositions de corrections. |
-
-
+*À compléter.*

@@ -75,3 +75,11 @@ export const optimisationTournee = (id) => appeler(`/optimisations-tournee/${id}
 export const optimiserTournee = (tourneeId) => envoyer('POST', '/optimisations-tournee', { tourneeId });
 export const creerTourneesExemple = () => envoyer('POST', '/optimisations-tournee/tournees-exemple');
 export const tournee = (id) => appeler(`/tournees/${id}`);
+
+// F08 — Planification des collectes avec créneaux horaires (responsable : Mohamed GUEYE)
+export const planifications = () => appeler('/planifications');
+export const planification = (id) => appeler(`/planifications/${id}`);
+export const planifier = (jour, methode = 'RECHERCHE') =>
+  envoyer('POST', `/planifications?${new URLSearchParams({ jour, methode })}`);
+export const comparerPlanifications = (jour) => appeler(`/planifications/comparaison?${new URLSearchParams({ jour })}`);
+export const changerStatutPlanification = (id, statut) => envoyer('PATCH', `/planifications/${id}/statut`, { statut });

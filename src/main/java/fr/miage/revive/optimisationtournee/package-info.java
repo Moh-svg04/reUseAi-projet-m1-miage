@@ -11,6 +11,6 @@
  *   <li>GererTournees.creer (origine « F06 »)</li>
  * </ul>
  * Migrations réservées : {@code V106__f06_<nom>.sql}, puis {@code V106_1__…}, {@code V106_2__…}
- * Fiche : doc/features/F06-optimisationtournee.md
+ * Fiche : doc/features/v0.2.0-F06-optimisationtournee.md
  */
 package fr.miage.revive.optimisationtournee;

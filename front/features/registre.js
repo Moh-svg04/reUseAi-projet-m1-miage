@@ -16,7 +16,7 @@ export const FEATURES = [
   { id: 'F07', nom: 'Affectation des collectes aux équipes', algorithme: 'Flot de coût minimum', responsable: '', ecran: null },
   { id: 'F08', nom: 'Planification des collectes avec créneaux horaires', algorithme: 'Programmation par contraintes', responsable: '', ecran: null },
   { id: 'F09', nom: 'Réapprovisionnement intelligent du stock', algorithme: 'Politique à seuil', responsable: '', ecran: null },
-  { id: 'F10', nom: 'Priorisation des objets à remettre en état', algorithme: 'Sac à dos 0/1 (programmation dynamique)', responsable: '', ecran: null },
+  { id: 'F10', nom: 'Priorisation des objets à remettre en état', algorithme: 'Sac à dos 0/1 (programmation dynamique)', responsable: 'Salekha', ecran: () => import('./f10-remiseenetat.js') },
   { id: 'F11', nom: 'Replanification après un imprévu', algorithme: 'Insertion au moindre surcoût', responsable: '', ecran: null },
   { id: 'F12', nom: "Détection des annonces d'objets en double", algorithme: 'TF-IDF + similarité cosinus', responsable: '', ecran: null },
   { id: 'F13', nom: 'Allocation équitable des objets rares', algorithme: 'Flot de coût minimum + équité', responsable: '', ecran: null },

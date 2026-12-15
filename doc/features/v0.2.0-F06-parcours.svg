@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="Segoe UI, Helvetica Neue, Arial, sans-serif">
+  <defs>
+    <marker id="fleche" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2d6a4f"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="360" fill="#ffffff"/>
+
+  <!-- Ligne 1 : l'écran, l'API, le service -->
+  <g>
+    <rect x="20" y="20" width="210" height="64" rx="10" fill="#e8f3ec" stroke="#2d6a4f" stroke-width="1.5"/>
+    <text x="125" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2a24">1. Écran F06</text>
+    <text x="125" y="65" text-anchor="middle" font-size="11.5" fill="#33443a">clic sur « Optimiser »</text>
+
+    <rect x="275" y="20" width="210" height="64" rx="10" fill="#e8f3ec" stroke="#2d6a4f" stroke-width="1.5"/>
+    <text x="380" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2a24">2. API REST</text>
+    <text x="380" y="65" text-anchor="middle" font-size="11.5" fill="#33443a">POST /optimisations-tournee</text>
+
+    <rect x="530" y="20" width="210" height="64" rx="10" fill="#e8f3ec" stroke="#2d6a4f" stroke-width="1.5"/>
+    <text x="635" y="45" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2a24">3. Service F06</text>
+    <text x="635" y="65" text-anchor="middle" font-size="11.5" fill="#33443a">le chef d'orchestre</text>
+  </g>
+  <line x1="230" y1="52" x2="273" y2="52" stroke="#2d6a4f" stroke-width="2" marker-end="url(#fleche)"/>
+  <line x1="485" y1="52" x2="528" y2="52" stroke="#2d6a4f" stroke-width="2" marker-end="url(#fleche)"/>
+
+  <!-- Ligne 2 : lecture du socle, trajets de F04, algorithme -->
+  <g>
+    <rect x="530" y="130" width="210" height="70" rx="10" fill="#f6faf7" stroke="#2d6a4f" stroke-width="1.5"/>
+    <text x="635" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2a24">4. Socle (lecture)</text>
+    <text x="635" y="175" text-anchor="middle" font-size="11.5" fill="#33443a">la tournée, ses collectes,</text>
+    <text x="635" y="191" text-anchor="middle" font-size="11.5" fill="#33443a">la position du dépôt</text>
+
+    <rect x="275" y="130" width="210" height="70" rx="10" fill="#eef4fa" stroke="#457b9d" stroke-width="1.5"/>
+    <text x="380" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2a24">5. F04 : les trajets</text>
+    <text x="380" y="175" text-anchor="middle" font-size="11.5" fill="#33443a">par la route (A*), mesurés une fois ;</text>
+    <text x="380" y="191" text-anchor="middle" font-size="11.5" fill="#33443a">sinon estimés à vol d'oiseau</text>
+
+    <rect x="20" y="130" width="210" height="70" rx="10" fill="#fff4ec" stroke="#e76f51" stroke-width="2"/>
+    <text x="125" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2a24">6. L'algorithme</text>
+    <text x="125" y="175" text-anchor="middle" font-size="11.5" fill="#33443a">plus proche voisin + 2-opt,</text>
+    <text x="125" y="191" text-anchor="middle" font-size="11.5" fill="#c1440e" font-weight="700">écrits par Camilia</text>
+  </g>
+  <line x1="635" y1="84" x2="635" y2="128" stroke="#2d6a4f" stroke-width="2" marker-end="url(#fleche)"/>
+  <line x1="530" y1="165" x2="487" y2="165" stroke="#2d6a4f" stroke-width="2" marker-end="url(#fleche)"/>
+  <line x1="275" y1="165" x2="232" y2="165" stroke="#2d6a4f" stroke-width="2" marker-end="url(#fleche)"/>
+
+  <!-- Ligne 3 : enregistrement et réponse -->
+  <g>
+    <rect x="20" y="250" width="350" height="76" rx="10" fill="#f6faf7" stroke="#2d6a4f" stroke-width="1.5"/>
+    <text x="195" y="275" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2a24">7. Enregistrement</text>
+    <text x="195" y="295" text-anchor="middle" font-size="11.5" fill="#33443a">socle : nouvelle tournée « F06 », l'ancienne passe « annulée »</text>
+    <text x="195" y="312" text-anchor="middle" font-size="11.5" fill="#33443a">table F06 : l'historique (km avant / après, alertes)</text>
+
+    <rect x="410" y="250" width="330" height="76" rx="10" fill="#e8f3ec" stroke="#2d6a4f" stroke-width="1.5"/>
+    <text x="575" y="275" text-anchor="middle" font-size="13" font-weight="700" fill="#1f2a24">8. Réponse à l'écran</text>
+    <text x="575" y="295" text-anchor="middle" font-size="11.5" fill="#33443a">km avant et après, les 3 ordres comparés,</text>
+    <text x="575" y="312" text-anchor="middle" font-size="11.5" fill="#33443a">alertes, nouvel ordre, carte multicolore</text>
+  </g>
+  <line x1="125" y1="200" x2="125" y2="248" stroke="#2d6a4f" stroke-width="2" marker-end="url(#fleche)"/>
+  <line x1="370" y1="288" x2="408" y2="288" stroke="#2d6a4f" stroke-width="2" marker-end="url(#fleche)"/>
+</svg>

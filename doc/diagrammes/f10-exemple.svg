@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="215" viewBox="0 0 640 215" font-family="Helvetica" font-size="13">
+<rect width="100%" height="100%" fill="white"/>
+<text x="190" y="20" fill="#7b857e" font-size="12">Budget de 100 € : chaque bloc est un lot, sa largeur est son coût</text>
+<line x1="190.0" y1="30" x2="190.0" y2="170" stroke="#e1e6e1"/><text x="190.0" y="186" text-anchor="middle" fill="#7b857e" font-size="11">0 €</text>
+<line x1="285.0" y1="30" x2="285.0" y2="170" stroke="#e1e6e1"/><text x="285.0" y="186" text-anchor="middle" fill="#7b857e" font-size="11">25 €</text>
+<line x1="380.0" y1="30" x2="380.0" y2="170" stroke="#e1e6e1"/><text x="380.0" y="186" text-anchor="middle" fill="#7b857e" font-size="11">50 €</text>
+<line x1="475.0" y1="30" x2="475.0" y2="170" stroke="#e1e6e1"/><text x="475.0" y="186" text-anchor="middle" fill="#7b857e" font-size="11">75 €</text>
+<line x1="570.0" y1="30" x2="570.0" y2="170" stroke="#e1e6e1"/><text x="570.0" y="186" text-anchor="middle" fill="#7b857e" font-size="11">100 €</text>
+<text x="178" y="63" text-anchor="end" font-weight="bold" fill="#202a25">Méthode simple</text><text x="178" y="79" text-anchor="end" fill="#7b857e" font-size="11">(plus grande valeur d'abord)</text>
+<rect x="191" y="45" width="302.0" height="40" rx="5" fill="#c0563f"/><text x="342.0" y="62" text-anchor="middle" fill="white" font-size="12" font-weight="bold">D — Ordinateur</text><text x="342.0" y="78" text-anchor="middle" fill="white" font-size="11">80 € → 180 €</text>
+<rect x="495.0" y="45" width="74.0" height="40" rx="5" fill="#c0563f"/><text x="532.0" y="62" text-anchor="middle" fill="white" font-size="12" font-weight="bold">C — Lampe</text><text x="532.0" y="78" text-anchor="middle" fill="white" font-size="11">20 € → 60 €</text>
+<text x="582" y="71" font-weight="bold" fill="#c0563f" font-size="15">240 €</text>
+<text x="178" y="128" text-anchor="end" font-weight="bold" fill="#202a25">Sac à dos 0/1</text><text x="178" y="144" text-anchor="end" fill="#7b857e" font-size="11">(meilleure combinaison)</text>
+<rect x="191" y="110" width="226.0" height="40" rx="5" fill="#286e4b"/><text x="304.0" y="127" text-anchor="middle" fill="white" font-size="12" font-weight="bold">A — Chaises</text><text x="304.0" y="143" text-anchor="middle" fill="white" font-size="11">60 € → 150 €</text>
+<rect x="419.0" y="110" width="150.0" height="40" rx="5" fill="#286e4b"/><text x="494.0" y="127" text-anchor="middle" fill="white" font-size="12" font-weight="bold">B — Table</text><text x="494.0" y="143" text-anchor="middle" fill="white" font-size="11">40 € → 100 €</text>
+<text x="582" y="136" font-weight="bold" fill="#286e4b" font-size="15">250 €</text>
+<text x="190" y="205" fill="#5a6b60" font-size="12">Même budget dépensé, mais 10 € de valeur en plus avec le sac à dos (+4,17 %).</text>
+</svg>

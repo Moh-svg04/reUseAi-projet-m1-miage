@@ -12,6 +12,6 @@
  *   <li>GererAssociations (adresse → Coordonnees.distanceKm)</li>
  * </ul>
  * Migrations réservées : {@code V102__f02_<nom>.sql}, puis {@code V102_1__…}, {@code V102_2__…}
- * Fiche : doc/features/F02-appariement.md
+ * Fiche : doc/features/v0.1.0-F02-appariement.md
  */
 package fr.miage.revive.appariement;

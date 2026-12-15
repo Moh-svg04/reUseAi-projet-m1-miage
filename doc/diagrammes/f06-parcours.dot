@@ -1,0 +1,23 @@
+// F06 : ce qui se passe quand l'utilisateur clique sur « Optimiser ». Régénérer : dot -Tsvg f06-parcours.dot -o f06-parcours.svg
+digraph parcours {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.6, ranksep=0.45, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=14, color="#7b857e", penwidth=1.2, margin="0.18,0.1"];
+  edge  [fontname="Helvetica", fontsize=13, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+  ecran   [label="Écran F06\n(carte des trajets)", fillcolor="#eef3fa"];
+  api     [label="API\nPOST /optimisations-tournee", fillcolor="#eef3fa"];
+  service [label="Service F06\n(chef d'orchestre)", fillcolor="#e9f4ec"];
+  socle   [label="Socle commun\n(tournée, collectes, dépôt)", fillcolor="#fff1e5"];
+  f04     [label="F04\ntrajets par la route (A*)", fillcolor="#fff1e5"];
+  algo    [label="Algorithme\nplus proche voisin + 2-opt", fillcolor="#286e4b", fontcolor="white", color="#286e4b"];
+  bd      [label="Enregistrement\nnouvelle tournée « F06 »,\nhistorique F06", shape=cylinder, fillcolor="#fff1e5"];
+  ecran   -> api     [label="1. « optimiser la tournée »"];
+  api     -> service [label="2. optimiser(tournée)"];
+  service -> socle   [label="3. lire la tournée"];
+  service -> f04     [label="4. mesurer les trajets"];
+  service -> algo    [label=" 5. tableau des trajets / 6. meilleur ordre ", dir=both, arrowtail=vee];
+  service -> bd      [label="7. enregistrer"];
+  service -> api     [label="8. km avant / après, alertes", style=dashed];
+  api     -> ecran   [label="9. carte et nouvel ordre", style=dashed];
+  { rank=same; service; algo; }
+  { rank=same; socle; f04; }
+}

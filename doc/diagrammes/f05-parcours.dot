@@ -1,0 +1,20 @@
+// F05 : ce qui se passe quand l'utilisateur clique sur « Générer ». Régénérer : dot -Tsvg f05-parcours.dot -o f05-parcours.svg
+digraph parcours {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.6, ranksep=0.45, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=14, color="#7b857e", penwidth=1.2, margin="0.18,0.1"];
+  edge  [fontname="Helvetica", fontsize=13, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+  ecran   [label="Écran F05\n(choix des lots et véhicules)", fillcolor="#eef3fa"];
+  api     [label="API\n/api/v1/chargements", fillcolor="#eef3fa"];
+  service [label="Service\nde chargement", fillcolor="#e9f4ec"];
+  socle   [label="Socle commun\n(lots, véhicules)", fillcolor="#fff1e5"];
+  algo    [label="Algorithme\nFirst Fit Decreasing", fillcolor="#286e4b", fontcolor="white", color="#286e4b"];
+  bd      [label="Tables F05\nplan_chargement,\nligne_chargement", shape=cylinder, fillcolor="#fff1e5"];
+  ecran   -> api     [label="1. lots + véhicules choisis"];
+  api     -> service [label="2. générer"];
+  service -> socle   [label="3. poids, volumes, capacités"];
+  service -> algo    [label=" 4. données / 5. plan ", dir=both, arrowtail=vee];
+  service -> bd      [label="6. enregistre le plan"];
+  service -> api     [label="7. résultat", style=dashed];
+  api     -> ecran   [label="8. plan affiché", style=dashed];
+  { rank=same; service; algo; }
+}

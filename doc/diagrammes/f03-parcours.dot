@@ -1,0 +1,18 @@
+// F03 : ce qui se passe quand l'utilisateur clique sur « Activer le regroupement ». Régénérer : dot -Tsvg f03-parcours.dot -o f03-parcours.svg
+digraph parcours {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.6, ranksep=0.45, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=14, color="#7b857e", penwidth=1.2, margin="0.18,0.1"];
+  edge  [fontname="Helvetica", fontsize=13, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+  ecran   [label="Écran F03\n(carte Leaflet)", fillcolor="#eef3fa"];
+  api     [label="API\nRegroupementController", fillcolor="#eef3fa"];
+  service [label="Service\nRegroupementService", fillcolor="#e9f4ec"];
+  socle   [label="Socle commun\n(collectes à planifier)", fillcolor="#fff1e5"];
+  algo    [label="Algorithme\nDBSCAN", fillcolor="#286e4b", fontcolor="white", color="#286e4b"];
+  ecran   -> api     [label="1. « regrouper »"];
+  api     -> service [label="2. regrouper()"];
+  service -> socle   [label="3. collectes A_PLANIFIER"];
+  service -> algo    [label=" 4. points GPS / 5. zones ", dir=both, arrowtail=vee];
+  service -> api     [label="6. résultat", style=dashed];
+  api     -> ecran   [label="7. JSON → carte colorée", style=dashed];
+  { rank=same; service; algo; }
+}

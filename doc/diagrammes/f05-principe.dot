@@ -1,0 +1,17 @@
+// F05 : principe du First Fit Decreasing. Régénérer : dot -Tsvg f05-principe.dot -o f05-principe.svg
+digraph ffd {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.5, ranksep=0.4, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=14, color="#7b857e", fillcolor="#e9f4ec", penwidth=1.2, margin="0.2,0.1"];
+  edge  [fontname="Helvetica", fontsize=13, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+  a [label="Récupérer les lots et les véhicules"];
+  b [label="Trier les lots du plus lourd au plus léger"];
+  c [label="Prendre le lot suivant :\nchercher le premier véhicule où il rentre"];
+  d [label="Poids ET volume restants\nsuffisants ?", shape=diamond, style="filled", fillcolor="#fff1e5", fontsize=13];
+  e [label="Oui : on le charge\net on met à jour la place restante", fillcolor="#286e4b", fontcolor="white", color="#286e4b"];
+  f [label="Aucun véhicule ne convient :\nlot « non affecté »", fillcolor="#eeeeee"];
+  a -> b -> c -> d;
+  d -> e [label=" oui"];
+  d -> f [label=" non"];
+  e -> c [label=" lot suivant", style=dashed, constraint=false];
+  f -> c [label=" lot suivant", style=dashed, constraint=false];
+}

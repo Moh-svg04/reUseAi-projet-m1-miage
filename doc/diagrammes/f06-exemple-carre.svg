@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="315" viewBox="0 0 560 315" font-family="Helvetica" font-size="14">
+<rect width="100%" height="100%" fill="white"/><defs>
+<marker id="flc0563f" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c0563f"/></marker>
+<marker id="fl286e4b" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#286e4b"/></marker>
+</defs>
+<text x="135" y="28" text-anchor="middle" font-weight="bold" fill="#202a25">Ordre saisi (les diagonales se croisent)</text>
+<line x1="50" y1="230" x2="220" y2="60" stroke="#c0563f" stroke-width="3" marker-end="url(#flc0563f)"/>
+<line x1="220" y1="60" x2="50" y2="60" stroke="#c0563f" stroke-width="3" marker-end="url(#flc0563f)"/>
+<line x1="50" y1="60" x2="220" y2="230" stroke="#c0563f" stroke-width="3" marker-end="url(#flc0563f)"/>
+<line x1="220" y1="230" x2="50" y2="230" stroke="#c0563f" stroke-width="3" marker-end="url(#flc0563f)"/>
+<circle cx="50" cy="230" r="15" fill="#286e4b" stroke="#286e4b" stroke-width="2"/><text x="50" y="235" text-anchor="middle" font-weight="bold" fill="white">D</text>
+<circle cx="50" cy="60" r="15" fill="#ffffff" stroke="#286e4b" stroke-width="2"/><text x="50" y="65" text-anchor="middle" font-weight="bold" fill="#202a25">A</text>
+<circle cx="220" cy="60" r="15" fill="#ffffff" stroke="#286e4b" stroke-width="2"/><text x="220" y="65" text-anchor="middle" font-weight="bold" fill="#202a25">B</text>
+<circle cx="220" cy="230" r="15" fill="#ffffff" stroke="#286e4b" stroke-width="2"/><text x="220" y="235" text-anchor="middle" font-weight="bold" fill="#202a25">C</text>
+<text x="135" y="275" text-anchor="middle" fill="#202a25">D → B → A → C → D</text>
+<text x="135" y="298" text-anchor="middle" font-weight="bold" fill="#c0563f">19,4 km</text>
+<text x="415" y="28" text-anchor="middle" font-weight="bold" fill="#202a25">Après 2-opt (« B → A » retourné)</text>
+<line x1="330" y1="230" x2="330" y2="60" stroke="#286e4b" stroke-width="3" marker-end="url(#fl286e4b)"/>
+<line x1="330" y1="60" x2="500" y2="60" stroke="#286e4b" stroke-width="3" marker-end="url(#fl286e4b)"/>
+<line x1="500" y1="60" x2="500" y2="230" stroke="#286e4b" stroke-width="3" marker-end="url(#fl286e4b)"/>
+<line x1="500" y1="230" x2="330" y2="230" stroke="#286e4b" stroke-width="3" marker-end="url(#fl286e4b)"/>
+<circle cx="330" cy="230" r="15" fill="#286e4b" stroke="#286e4b" stroke-width="2"/><text x="330" y="235" text-anchor="middle" font-weight="bold" fill="white">D</text>
+<circle cx="330" cy="60" r="15" fill="#ffffff" stroke="#286e4b" stroke-width="2"/><text x="330" y="65" text-anchor="middle" font-weight="bold" fill="#202a25">A</text>
+<circle cx="500" cy="60" r="15" fill="#ffffff" stroke="#286e4b" stroke-width="2"/><text x="500" y="65" text-anchor="middle" font-weight="bold" fill="#202a25">B</text>
+<circle cx="500" cy="230" r="15" fill="#ffffff" stroke="#286e4b" stroke-width="2"/><text x="500" y="235" text-anchor="middle" font-weight="bold" fill="#202a25">C</text>
+<text x="415" y="275" text-anchor="middle" fill="#202a25">D → A → B → C → D</text>
+<text x="415" y="298" text-anchor="middle" font-weight="bold" fill="#286e4b">16 km (−18 %)</text>
+</svg>

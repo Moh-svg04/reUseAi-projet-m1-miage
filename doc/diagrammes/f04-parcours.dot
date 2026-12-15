@@ -1,0 +1,21 @@
+// F04 : ce qui se passe quand l'utilisateur clique sur « Calculer ». Régénérer : dot -Tsvg f04-parcours.dot -o f04-parcours.svg
+digraph parcours {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.6, ranksep=0.45, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=14, color="#7b857e", penwidth=1.2, margin="0.18,0.1"];
+  edge  [fontname="Helvetica", fontsize=13, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+  ecran   [label="Écran F04\n(carte Leaflet)", fillcolor="#eef3fa"];
+  api     [label="API\nItineraireController", fillcolor="#eef3fa"];
+  service [label="Service\nItineraireService", fillcolor="#e9f4ec"];
+  socle   [label="Socle commun\n(dépôts, collectes, associations)", fillcolor="#fff1e5"];
+  reseau  [label="Réseau routier\n(carrefours, tronçons)", shape=cylinder, fillcolor="#fff1e5"];
+  algo    [label="Algorithme\nDijkstra ou A*", fillcolor="#286e4b", fontcolor="white", color="#286e4b"];
+  ecran   -> api     [label="1. « Dépôt Nord → Dépôt Sud »"];
+  api     -> service [label="2. calculer(départ, arrivée)"];
+  service -> socle   [label="3. positions des lieux"];
+  service -> reseau  [label="4. réseau (lu une seule fois)"];
+  service -> algo    [label=" 5. carrefours / 6. chemin ", dir=both, arrowtail=vee];
+  service -> api     [label="7. itinéraire", style=dashed];
+  api     -> ecran   [label="8. JSON → trait rouge", style=dashed];
+  { rank=same; service; algo; }
+  { rank=same; socle; reseau; }
+}

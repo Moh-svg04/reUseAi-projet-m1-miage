@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="230" viewBox="0 0 640 230" font-family="Helvetica" font-size="13">
+<rect width="100%" height="100%" fill="white"/>
+<line x1="150.0" y1="30" x2="150.0" y2="200" stroke="#e1e6e1"/><text x="150.0" y="22" text-anchor="middle" fill="#7b857e">9 h</text>
+<line x1="303.33333333333337" y1="30" x2="303.33333333333337" y2="200" stroke="#e1e6e1"/><text x="303.33333333333337" y="22" text-anchor="middle" fill="#7b857e">10 h</text>
+<line x1="456.6666666666667" y1="30" x2="456.6666666666667" y2="200" stroke="#e1e6e1"/><text x="456.6666666666667" y="22" text-anchor="middle" fill="#7b857e">11 h</text>
+<line x1="610.0" y1="30" x2="610.0" y2="200" stroke="#e1e6e1"/><text x="610.0" y="22" text-anchor="middle" fill="#7b857e">12 h</text>
+<text x="10" y="72" font-weight="bold" fill="#202a25">Méthode simple</text>
+<rect x="152.0" y="51" width="149.33333333333337" height="32" rx="6" fill="#286e4b"/>
+<text x="226.66666666666669" y="72" text-anchor="middle" fill="white" font-weight="bold">A</text>
+<rect x="152.0" y="89" width="149.33333333333337" height="14" rx="4" fill="#f6e9e9" stroke="#c98a8a" stroke-dasharray="4 3"/>
+<text x="311.33333333333337" y="101" fill="#9b4b4b" font-size="12">B : impossible (devrait finir avant 10 h)</text>
+<text x="10" y="152" font-weight="bold" fill="#202a25">Recherche</text>
+<rect x="152.0" y="131" width="149.33333333333337" height="32" rx="6" fill="#286e4b"/>
+<text x="226.66666666666669" y="152" text-anchor="middle" fill="white" font-weight="bold">B</text>
+<rect x="305.33333333333337" y="131" width="149.33333333333331" height="32" rx="6" fill="#286e4b"/>
+<text x="380.0" y="152" text-anchor="middle" fill="white" font-weight="bold">A</text>
+<text x="464.6666666666667" y="152" fill="#286e4b" font-size="12" font-weight="bold">2 collectes sur 2</text>
+<text x="10" y="222" fill="#7b857e" font-size="11">Créneaux : A de 9 h à 12 h (60 min de service), B de 9 h à 10 h (60 min de service). La zone rouge est la seule place possible pour B.</text>
+</svg>

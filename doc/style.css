@@ -288,3 +288,16 @@ p:has(> img.araignee) { margin: 0; break-inside: avoid; }
 .enbref::before { content: "En bref"; display: block; font-weight: 700; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .06em; color: #cfe6d8; margin-bottom: 3pt; }
 .enbref p { margin: 0; }
 .enbref p > strong, .enbref strong { color: #fff; }
+
+/* Sommaire (pandoc --toc) */
+nav#TOC { break-after: page; margin-top: 4mm; }
+nav#TOC h2#toc-title { background: none; border: 0; padding: 0; margin: 0 0 4mm; font-size: 16pt; color: var(--accent); }
+nav#TOC h2#toc-title::before { content: none; }
+nav#TOC ul { list-style: none; padding-left: 0; margin: 0; }
+nav#TOC > ul > li { margin: 2.2mm 0 0; font-weight: 700; }
+nav#TOC ul ul { padding-left: 6mm; font-weight: 400; }
+nav#TOC ul ul li { margin: .8mm 0; }
+nav#TOC a { color: var(--encre); text-decoration: none; }
+nav#TOC a::after { content: leader('.') target-counter(attr(href), page); color: #7b857e; font-weight: 400; }
+.enbref, .lecture { break-inside: avoid; }
+h2 { break-after: avoid; }

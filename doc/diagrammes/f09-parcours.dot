@@ -1,0 +1,18 @@
+// F09 : ce qui se passe quand l'utilisateur clique sur « Recalculer les seuils » ou « Simuler 30j ». Régénérer : dot -Tsvg f09-parcours.dot -o f09-parcours.svg
+digraph parcours {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.6, ranksep=0.45, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=14, color="#7b857e", penwidth=1.2, margin="0.18,0.1"];
+  edge  [fontname="Helvetica", fontsize=13, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+  ecran   [label="Écran F09\n(tableau des seuils et simulation)", fillcolor="#eef3fa"];
+  api     [label="API\nReapprovisionnementController", fillcolor="#eef3fa"];
+  service [label="Services F09\nStockSanitizer, SimulateurEvaluation", fillcolor="#e9f4ec"];
+  socle   [label="Socle commun\n(catégories, lots, collectes en transit, besoins)", fillcolor="#fff1e5"];
+  algo    [label="Moteur\npolitique à seuil", fillcolor="#286e4b", fontcolor="white", color="#286e4b"];
+  ecran   -> api     [label="1. paramètres et stocks"];
+  api     -> service [label="2. évaluer / simuler"];
+  service -> socle   [label="3. lire les stocks"];
+  service -> algo    [label=" 4. états / seuils calculés ", dir=both, arrowtail=vee];
+  service -> api     [label="5. décisions, indicateurs", style=dashed];
+  api     -> ecran   [label="6. JSON → tableau", style=dashed];
+  { rank=same; service; algo; }
+}

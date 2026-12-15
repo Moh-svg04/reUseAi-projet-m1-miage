@@ -1,0 +1,22 @@
+// F08 : ce qui se passe quand l'utilisateur clique sur « Planifier ». Régénérer : dot -Tsvg f08-parcours.dot -o f08-parcours.svg
+digraph parcours {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.6, ranksep=0.45, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=14, color="#7b857e", penwidth=1.2, margin="0.18,0.1"];
+  edge  [fontname="Helvetica", fontsize=13, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+  ecran   [label="Écran F08\n(frise horaire par équipe)", fillcolor="#eef3fa"];
+  api     [label="API\nPlanificationController", fillcolor="#eef3fa"];
+  service [label="Service\nPlanificationService", fillcolor="#e9f4ec"];
+  socle   [label="Socle commun\n(collectes du jour, équipes, dépôts)", fillcolor="#fff1e5"];
+  bd      [label="Tables F08\nhoraires, plannings,\npassages", shape=cylinder, fillcolor="#fff1e5"];
+  algo    [label="Algorithme\nrecherche avec retour arrière", fillcolor="#286e4b", fontcolor="white", color="#286e4b"];
+  ecran   -> api     [label="1. « planifier le 15/12 »"];
+  api     -> service [label="2. planifier(jour)"];
+  service -> socle   [label="3. collectes A_PLANIFIER, équipes"];
+  service -> bd      [label="4. horaires des équipes"];
+  service -> algo    [label=" 5. données / 6. planning ", dir=both, arrowtail=vee];
+  service -> bd      [label="7. enregistre le planning", style=dashed, constraint=false];
+  service -> api     [label="8. planning proposé", style=dashed];
+  api     -> ecran   [label="9. JSON → frise", style=dashed];
+  { rank=same; service; algo; }
+  { rank=same; socle; bd; }
+}

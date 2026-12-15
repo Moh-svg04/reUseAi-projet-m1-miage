@@ -450,6 +450,103 @@ Plus on demande de sécurité, plus le stock moyen et le surplus augmentent : c'
 | Tests et validation | 55 % | 60 % | Définition des scénarios de recette et écriture des 10 tests, plus la vérification ArchUnit. |
 | Rédaction et débogage | 65 % | 70 % | Résolution du blocage CSRF sur les requêtes POST et rédaction de la fiche technique. |
 
-## F10 — Priorisation des objets à remettre en état — *responsable à indiquer*
+## F10 — Priorisation des objets à remettre en état — Salekha FALL
 
-*À compléter.*
+::: enbref
+F10 aide le responsable logistique à **choisir les objets à réparer** en fonction du budget disponible et de leur valeur estimée. Elle utilise l'algorithme du **sac à dos 0/1**, basé sur la programmation dynamique. Le but : **récupérer le plus de valeur possible** avec les objets remis en état, sans dépasser le budget de réparation.
+:::
+
+**Le besoin.** Certains objets collectés par Revive doivent être réparés avant d'être redistribués. Le budget ne permet pas toujours de tout réparer. Choisir seulement les objets les moins chers à réparer, ou ceux qui ont la plus grande valeur, ne donne pas forcément le meilleur résultat. F10 répond à une question simple : **quels lots réparer pour récupérer le plus de valeur, sans dépasser le budget ?**
+
+**Ce que voit l'utilisateur.** Le responsable logistique consulte les lots à réparer et choisit ceux à prendre en compte. Il indique leur coût de réparation et le budget disponible, puis clique sur **Générer la sélection**. L'écran affiche :
+
+- les lots retenus ;
+- le coût total et la valeur estimée récupérée ;
+- le nombre de lots et le budget restant.
+
+**Comment ça marche, en quatre étapes.**
+
+1. **On récupère les données.** L'application lit les lots du socle commun, leur état et leur valeur estimée. L'utilisateur indique les coûts de réparation.
+2. **On filtre.** Seuls les lots qui ont besoin d'une réparation sont candidats. Un lot dont la réparation coûte plus que sa valeur est écarté.
+3. **On cherche la meilleure combinaison.** L'algorithme remplit un tableau : pour chaque lot et chaque montant de budget possible, il compare deux choix, prendre le lot ou ne pas le prendre, et garde le meilleur. C'est la **programmation dynamique**.
+4. **On reconstruit la sélection.** L'algorithme relit le tableau pour retrouver les lots de la meilleure combinaison. La sélection est enregistrée et affichée. Chaque lot est entier et ne peut être choisi qu'une fois : c'est le principe du **sac à dos 0/1**.
+
+### Ce qui se passe quand l'utilisateur clique sur « Générer la sélection »
+
+![Le trajet d'une demande de sélection, de l'écran à la base de données.](diagrammes/f10-parcours.svg){width=85%}
+
+::: lecture
+Les flèches pleines sont la demande ; les pointillés, la réponse. Le service lit les lots à réparer dans le socle (étape 3), les donne à l'algorithme du sac à dos (étapes 4 et 5), enregistre la sélection dans les tables propres à F10 (étape 6), puis la renvoie à l'écran. L'algorithme ne connaît ni la base ni l'écran : on peut le tester seul.
+:::
+
+**Un exemple à la main.** Le responsable dispose de 100 € et hésite entre quatre lots :
+
+| Lot | Coût de réparation | Valeur estimée |
+|---|---|---|
+| A — Chaises | 60 € | 150 € |
+| B — Table | 40 € | 100 € |
+| C — Lampe | 20 € | 60 € |
+| D — Ordinateur | 80 € | 180 € |
+
+![Avec le même budget, le sac à dos récupère plus de valeur que la méthode simple.](diagrammes/f10-exemple.svg){width=95%}
+
+- **Méthode simple** (la plus grande valeur d'abord) : elle prend D (80 €), puis C, le seul lot qui rentre encore (20 €). Valeur : **240 €**.
+- **Sac à dos 0/1** : il essaie toutes les combinaisons utiles et trouve A + B (60 € + 40 €). Valeur : **250 €**, soit 10 € de plus pour le même budget (+4,17 %).
+
+La méthode simple se trompe parce qu'en prenant d'abord le lot le plus précieux, elle n'a plus assez de budget pour une meilleure combinaison.
+
+**Les résultats sur nos données.** La fonctionnalité a été testée avec six lots et un budget de 100 € :
+
+| Lot | Coût | Valeur | Retenu |
+|---|---|---|---|
+| Lave-linge 7 kg | 50 € | 60 € | non |
+| Ordinateurs portables | 60 € | 150 € | **oui** |
+| Vélo adulte | 50 € | 50 € | non |
+| Poussette | 30 € | 35 € | **oui** |
+| Réfrigérateur table top | 10 € | 30 € | **oui** |
+| Aspirateur | 100 € | 20 € | non (coût supérieur à la valeur) |
+
+Résultat : **3 lots retenus**, pour un coût total de 100 € et une valeur récupérée de **215 €**. Il ne reste rien du budget. L'aspirateur est écarté d'office : sa réparation coûte plus qu'il ne vaut. Aucune autre combinaison ne fait mieux avec ces données.
+
+**La complexité.** On note n le nombre de lots candidats et B le budget en euros.
+
+**En résumé : la réponse est rapide, tant que le budget reste raisonnable.** Le tableau a n × B cases : pour 6 lots et 100 €, cela fait 600 cases. Essayer toutes les combinaisons demanderait jusqu'à 2ⁿ essais, ce qui devient vite impossible quand le nombre de lots grandit.
+
+| Opération | Complexité |
+|---|---|
+| Filtrage des lots | O(n) |
+| Construction du tableau | O(n × B) |
+| Reconstruction de la sélection | O(n) |
+| Temps total et mémoire | O(n × B) |
+
+La complexité dépend de la **valeur** du budget, et pas seulement du nombre de lots : on dit qu'elle est *pseudo-polynomiale*. Une limite de cinq millions de cases protège la mémoire si le budget est très grand.
+
+**Les cas particuliers.**
+
+- **Un budget nul** : seuls les lots gratuits à réparer, avec une valeur positive, peuvent être retenus.
+- **Aucun lot** : la sélection est vide.
+- **Un coût supérieur à la valeur** : le lot est écarté.
+- **Un coût supérieur au budget** : le lot n'est pas retenu.
+- **Un lot en double, non éligible, ou un montant négatif** : la demande est refusée.
+
+**Les données utilisées.** F10 lit les identifiants, les états et les valeurs estimées des lots dans le socle commun. Sa migration `V110` ajoute trois tables, sans modifier le socle :
+
+| Table | Rôle |
+|---|---|
+| `cout_reparation` | le coût de réparation de chaque lot |
+| `selection_reparation` | le budget et la date de chaque sélection |
+| `ligne_selection_reparation` | les lots retenus, avec leurs coûts et leurs valeurs |
+
+**Les tests.** Six tests unitaires vérifient que la valeur est bien maximale, que le budget est respecté, et les cas du budget nul, de la liste vide, des réparations gratuites et de la sélection unique de chaque lot. Le scénario a été joué dans l'application, sur l'ordinateur d'un autre membre du groupe : affichage, saisie et génération de la sélection.
+
+**Les limites.**
+
+- La demande réelle des associations n'est pas prise en compte : c'est la valeur estimée qui sert de critère.
+- Les coûts de réparation sont saisis à la main, et les lots ne peuvent pas être découpés.
+- Le temps de réparation et la disponibilité des réparateurs ne sont pas pris en compte.
+- Un budget très élevé augmente le temps de calcul et la mémoire utilisée.
+- La sélection ne confirme pas que la réparation a vraiment été faite.
+
+**Part de l'IA.** ChatGPT a aidé à la conception, à l'explication et à l'écriture de l'algorithme, au code Java, à la migration, à l'API, à l'écran et aux tests, ainsi qu'à la correction des erreurs.
+
+*Tableau détaillé de la part de l'IA, compétence par compétence : à compléter par Salekha FALL, comme dans la fiche de la feature.*

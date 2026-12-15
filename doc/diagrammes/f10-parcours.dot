@@ -1,0 +1,21 @@
+// F10 : ce qui se passe quand l'utilisateur clique sur « Générer la sélection ». Régénérer : dot -Tsvg f10-parcours.dot -o f10-parcours.svg
+digraph parcours {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.6, ranksep=0.45, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=14, color="#7b857e", penwidth=1.2, margin="0.18,0.1"];
+  edge  [fontname="Helvetica", fontsize=13, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+  ecran   [label="Écran F10\n(budget et coûts)", fillcolor="#eef3fa"];
+  api     [label="API\nRemiseEnEtatController", fillcolor="#eef3fa"];
+  service [label="Service\nRemiseEnEtatService", fillcolor="#e9f4ec"];
+  socle   [label="Socle commun\n(lots, état, valeur estimée)", fillcolor="#fff1e5"];
+  algo    [label="Algorithme\nsac à dos 0/1", fillcolor="#286e4b", fontcolor="white", color="#286e4b"];
+  bd      [label="Tables F10\ncoûts et sélections", shape=cylinder, fillcolor="#fff1e5"];
+  ecran   -> api     [label="1. budget, lots, coûts"];
+  api     -> service [label="2. générer la sélection"];
+  service -> socle   [label="3. lots à réparer"];
+  service -> algo    [label=" 4. candidats / 5. meilleure combinaison ", dir=both, arrowtail=vee];
+  service -> bd      [label="6. enregistrer"];
+  service -> api     [label="7. sélection", style=dashed];
+  api     -> ecran   [label="8. lots retenus, coût, valeur", style=dashed];
+  { rank=same; service; algo; }
+  { rank=same; socle; bd; }
+}

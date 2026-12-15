@@ -350,9 +350,105 @@ La méthode simple envoie l'équipe Est, partie du dépôt Nord, faire une colle
 | Rédaction | 75 % | 70 % | l'IA a beaucoup aidé à la rédaction notamment de la java doc des commentaires de codes pour faciliter la relecture par mes collègues  |
 | Débogage | 70 % | 70 % | Fichiers posés sur main par erreur, remis sur une branche ; conflit api.js avec F06 résolu avec l'aide de l'IA. |
 
-## F09 — Réapprovisionnement intelligent du stock — *responsable à indiquer*
+## F09 — Réapprovisionnement intelligent du stock — Jorys KANCEL
 
-*À compléter.*
+::: enbref
+F09 indique, pour chaque catégorie d'objets, **quand déclencher une collecte et combien d'unités récupérer**, pour éviter les ruptures sans encombrer l'entrepôt. Elle applique une **politique à seuil** : dès que le stock disponible passe sous un seuil calculé à partir de la demande moyenne, des délais et de leurs variations, une collecte est proposée, avec une priorité. Sur notre jeu de démonstration, elle corrige les stocks négatifs, s'adapte aux demandes irrégulières et limite le surplus grâce à un plafond réglable.
+:::
+
+**Le besoin.** Dans une structure de réemploi, les stocks évoluent de façon imprévisible. Les dons arrivent par vagues, tandis que les associations demandent certains objets régulièrement (mobilier, petit électroménager) et d'autres de temps en temps (vélos, instruments de musique). À la main, le responsable logistique se fie à un coup d'œil dans l'entrepôt : il déclenche une collecte trop tard, quand le rayon est déjà vide, ou il accumule des objets peu demandés qui prennent de la place. F09 répond à une question simple : **quelles catégories faut-il collecter dès aujourd'hui, et en quelle quantité, pour éviter les ruptures sans créer de surplus ?**
+
+**Ce que voit l'utilisateur.** Il ouvre F09 et voit un tableau de pilotage :
+
+- deux réglages : le **niveau de service** souhaité (90 %, 95 % ou 99 %) et un **plafond anti-surplus** (« Stock Max ») par catégorie ;
+- pour chaque catégorie : le stock physique (modifiable à l'écran), le stock net disponible, le stock de sécurité, le seuil, la décision (**À collecter** en rouge ou **Stock OK** en vert) et la quantité recommandée ;
+- un **score de priorité** (de 0 % à 100 %) et un diagnostic : le mode de calcul utilisé (normal, démarrage à froid ou demande irrégulière) et les alertes (stock négatif corrigé, délai très variable, historique court) ;
+- un bouton **Simuler 30 jours** par catégorie, qui affiche le taux de rupture, le stock moyen, les objets inutilisés en fin de période et le nombre de collectes déclenchées.
+
+**Comment ça marche, en quatre étapes.**
+
+1. **On nettoie les données et on calcule le stock net.** Un stock négatif (erreur de saisie) est ramené à 0, avec une alerte. Le stock net additionne le stock en entrepôt et les objets déjà en cours de collecte : *S_net = stock en entrepôt + stock en transit*.
+2. **On calcule un stock de sécurité et un seuil.** On note D la demande moyenne par jour, L le délai moyen d'une collecte en jours, et σ_D, σ_L leurs variations. Le stock de sécurité couvre les deux incertitudes à la fois : *SS = Z × √(L · σ_D² + D² · σ_L²)*, où Z dépend du niveau de service (1,65 pour 95 %). Le seuil vaut *s = D · L + SS* : la demande pendant le délai, plus la sécurité.
+3. **On décide et on plafonne la quantité.** Si le stock net est sous le seuil, on vise le seuil plus 3 jours de demande, sans dépasser le plafond : *cible = min(Stock Max, ⌈s + 3·D⌉)*, et la quantité à collecter vaut *Q = cible − S_net*.
+4. **On classe par urgence.** Le score de priorité mesure de combien on est sous le seuil : *P = (s − S_net) / s*. Les catégories les plus proches de la rupture passent en tête du tableau.
+
+### Ce qui se passe quand l'utilisateur clique sur « Recalculer » ou « Simuler 30 jours »
+
+![Le trajet d'une évaluation ou d'une simulation F09, de l'écran jusqu'au moteur de calcul.](diagrammes/f09-parcours.svg){width=85%}
+
+::: lecture
+Les flèches pleines sont la demande ; les pointillés, la réponse. Le service lit et nettoie les stocks du socle commun (étape 3), puis confie le calcul au moteur de politique à seuil (étape 4). Ce moteur ne connaît ni la base de données ni l'écran : on peut le tester seul. Si le serveur refuse une requête (protection CSRF), l'écran dispose d'une copie locale du calcul et répond quand même.
+:::
+
+**Un exemple à la main.** Les quatre catégories de démonstration, avec un niveau de service de 95 % (Z = 1,65) et un plafond de 50 :
+
+![Stock net (barres) et seuil (pointillés) pour chaque catégorie. Sous le seuil : collecte proposée.](diagrammes/f09-seuils.svg){width=95%}
+
+| Catégorie | Stock net | Sécurité (SS) | Seuil (s) | Décision | À collecter | Priorité |
+|---|---|---|---|---|---|---|
+| Vélos et trottinettes | 0 (−2 corrigé) | 11,28 | 18,48 | À collecter | +24 | 100 % |
+| Mobilier et chaises | 10 (8 + 2 en transit) | 5,05 | 18,55 | À collecter | +23 | 46 % |
+| Instruments de musique | 3 (3 jours d'historique) | 0,00 | 5,00 | À collecter | +12 | 40 % |
+| Petit électroménager | 30 (25 + 5 en transit) | 2,39 | 8,39 | Stock OK | — | 0 % |
+
+Le calcul pour **Mobilier et chaises** (D = 4,5 ; σ_D = 1,2 ; L = 3 ; σ_L = 0,5) :
+
+- SS = 1,65 × √(3 × 1,44 + 20,25 × 0,25) = **5,05** ;
+- s = 4,5 × 3 + 5,05 = **18,55** ;
+- le stock net (10) est sous le seuil : on vise ⌈18,55 + 3 × 4,5⌉ = 33, donc **33 − 10 = 23 unités** à collecter.
+
+Si l'utilisateur abaisse le plafond à 3, seuls les vélos (stock net 0) restent à collecter (+3) ; les autres catégories passent à « Stock OK ».
+
+**Les résultats sur nos données.** Le simulateur rejoue la politique jour par jour sur 30 jours, en tenant compte du délai avant l'arrivée des objets collectés. Exemple sur Mobilier et chaises (stock initial 15, demande de 4 unités par jour, délai de 2 jours) :
+
+| Niveau de service | Taux de rupture | Stock moyen | Objets inutilisés (fin) | Collectes déclenchées |
+|---|---|---|---|---|
+| 90 % (Z = 1,28) | 0,0 % | 18,4 unités | 14 unités (11,1 %) | 4 |
+| 95 % (Z = 1,65) | 0,0 % | 20,1 unités | 16 unités (12,3 %) | 4 |
+| 99 % (Z = 2,33) | 0,0 % | 22,3 unités | 18 unités (13,4 %) | 4 |
+
+Plus on demande de sécurité, plus le stock moyen et le surplus augmentent : c'est le compromis que le responsable règle avec le niveau de service.
+
+**La complexité.** On note N le nombre de catégories et H le nombre de jours simulés.
+
+**En résumé : la réponse est instantanée.** Évaluer une catégorie ne demande que quelques opérations de calcul, quel que soit le volume d'historique. Simuler 30 jours prend moins d'une milliseconde.
+
+| Méthode | Ce qu'elle fait | Complexité |
+|---|---|---|
+| `StockSanitizer.nettoyer` | corrige les stocks négatifs, vérifie les réglages | O(1) |
+| `ReapprovisionnementService.evaluerCategorie` | calcule SS, s, Q et la priorité d'une catégorie | O(1) |
+| `ReapprovisionnementService.evaluerToutesCategories` | évalue N catégories et les trie par urgence | O(N log N) |
+| `SimulateurEvaluationService.simulerSurHistorique` | simule les stocks et les arrivages jour par jour | O(H) |
+
+**Les cas particuliers.**
+
+- **Un stock physique négatif** : ramené à 0, avec l'alerte « stock négatif corrigé », pour ne pas fausser la quantité à collecter.
+- **Un démarrage à froid** (moins de 7 jours d'historique) : on utilise un seuil fixe (s = 5) et une quantité forfaitaire (Q = 10), tant que les statistiques ne sont pas fiables.
+- **Une demande irrégulière** (au moins un jour sur deux sans demande) : la variation est recalculée sur les seuls jours actifs, pour ne pas sous-estimer le stock de sécurité.
+- **Un délai très variable** (σ_L > la moitié de L) : signalé par une alerte et pris en compte dans le stock de sécurité.
+
+**Les données utilisées.** F09 lit les catégories, les lots disponibles, les collectes en cours et les besoins exprimés dans le socle commun, sans modifier aucune table partagée.
+
+**Les tests.** 10 tests automatiques vérifient F09 :
+
+- 7 tests du calcul : cas normal, stock suffisant, stock négatif, démarrage à froid, demande irrégulière avec délai variable, plafond, tri par priorité ;
+- 3 tests de la simulation : simulation sur 30 jours, ruptures pendant le premier délai, stock moyen qui augmente avec le niveau de service ;
+- les tests d'architecture du projet (ArchUnit) passent aussi.
+
+**Les limites.**
+
+- Le coefficient Z suppose une demande qui suit une loi normale : pour de très petites quantités, c'est une approximation.
+- La quantité à collecter ne tient pas encore compte de la place dans les véhicules (F05) ni des créneaux des équipes (F08) : ce lien est prévu en v1.0.0.
+
+**Part de l'IA.** F09 a été développée avec une IA générative pour la structure du code Java, l'écran interactif et la rédaction de la documentation.
+
+| Compétence | Part IA | Plafond | Commentaire |
+|--------------|---------|---------|----------------------------------------------------|
+| Idéation et conception | 25 % | 30 % | Choix de la politique à seuil et définition des 4 cas limites métier. |
+| Algorithmique | 30 % | 30 % | Formule du stock de sécurité combinant demande et délai, et recalcul pour la demande irrégulière. |
+| Code et API | 65 % | 70 % | Génération des objets d'échange, du contrôleur REST /api/f09 et de l'écran interactif avec calcul local de secours. |
+| Tests et validation | 55 % | 60 % | Définition des scénarios de recette et écriture des 10 tests, plus la vérification ArchUnit. |
+| Rédaction et débogage | 65 % | 70 % | Résolution du blocage CSRF sur les requêtes POST et rédaction de la fiche technique. |
 
 ## F10 — Priorisation des objets à remettre en état — *responsable à indiquer*
 

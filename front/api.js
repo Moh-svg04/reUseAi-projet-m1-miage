@@ -83,3 +83,9 @@ export const planifier = (jour, methode = 'RECHERCHE') =>
   envoyer('POST', `/planifications?${new URLSearchParams({ jour, methode })}`);
 export const comparerPlanifications = (jour) => appeler(`/planifications/comparaison?${new URLSearchParams({ jour })}`);
 export const changerStatutPlanification = (id, statut) => envoyer('PATCH', `/planifications/${id}/statut`, { statut });
+
+// F07 — Affectation des collectes aux équipes (responsable : Sarah METREF)
+export const joursAffectation = () => appeler('/affectations-equipes/jours');
+export const affecterCollectes = (jour, methode = 'FLOT') =>
+  appeler(`/affectations-equipes?${new URLSearchParams({ jour, methode })}`);
+export const comparerAffectations = (jour) => appeler(`/affectations-equipes/comparaison?${new URLSearchParams({ jour })}`);

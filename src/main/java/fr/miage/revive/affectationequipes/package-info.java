@@ -1,16 +1,14 @@
 /**
- * F07 — Affectation des collectes aux équipes (Flot de coût minimum).
- * <p>
- * Module réservé à cette feature. À créer ici, en architecture hexagonale :
- * {@code domain/} (modèle et algorithme en Java pur), {@code application/port/in|out}, {@code application/service/},
- * {@code adapter/in/web/} (endpoints sous {@code /api/v1/affectations-equipes}), {@code adapter/out/persistence/} et {@code config/}.
- * <p>
- * Données du socle commun, à lire UNIQUEMENT par ses ports d'entrée (fr.miage.revive.socle.application.port.in) :
+ * F07 — Affectation des collectes aux équipes (flot de coût minimum) — Sarah METREF.
  * <ul>
- *   <li>GererCollectes</li>
- *   <li>GererEquipes (effectif, disponibilité, dépôt)</li>
+ *   <li>{@code domain/} : collectes, équipes, modèle de coût, réseau de flot, flot de coût minimum et glouton (Java pur) ;</li>
+ *   <li>{@code application/} : port d'entrée {@code AffecterCollectes}, ports de sortie {@code DonneesAffectation}
+ *       et {@code DistancesRoutieres}, service ;</li>
+ *   <li>{@code adapter/in/web/} : endpoints sous {@code /api/v1/affectations-equipes} ;</li>
+ *   <li>{@code adapter/out/persistence/} : tables de F07 (JDBC) ; {@code adapter/out/itineraire/} : distances par F04 ;</li>
+ *   <li>{@code config/} : assemblage Spring.</li>
  * </ul>
- * Migrations réservées : {@code V107__f07_<nom>.sql}, puis {@code V107_1__…}, {@code V107_2__…}
- * Fiche : doc/features/F07-affectationequipes.md
+ * Socle lu UNIQUEMENT par ses ports : GererCollectes, GererEquipes, ConsulterReferentiel. Migration :
+ * {@code V107__f07_affectation_equipes.sql}. Fiche : doc/features/v0.2.0-F07-affectationequipes.md
  */
 package fr.miage.revive.affectationequipes;

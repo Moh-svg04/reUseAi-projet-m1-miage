@@ -13,7 +13,7 @@ export const FEATURES = [
   { id: 'F04', nom: 'Calcul du plus court itinéraire entre deux lieux', algorithme: 'Dijkstra / A*', responsable: 'Sarah METREF', ecran: () => import('./f04-itineraire.js') },
   { id: 'F05', nom: 'Répartition des objets dans les véhicules', algorithme: 'First Fit Decreasing', responsable: 'Salekha FALL', ecran: () => import('./f05-chargement.js') },
   { id: 'F06', nom: "Optimisation d'une tournée multi-étapes", algorithme: 'Heuristique + 2-opt', responsable: 'Camilia SABA', ecran: () => import('./f06-optimisationtournee.js') },
-  { id: 'F07', nom: 'Affectation des collectes aux équipes', algorithme: 'Flot de coût minimum', responsable: '', ecran: null },
+  { id: 'F07', nom: 'Affectation des collectes aux équipes', algorithme: 'Flot de coût minimum', responsable: 'Sarah METREF', ecran: () => import('./f07-affectationequipes.js') },
   { id: 'F08', nom: 'Planification des collectes avec créneaux horaires', algorithme: 'Programmation par contraintes', responsable: 'Mohamed GUEYE', ecran: () => import('./f08-planification.js') },
   { id: 'F09', nom: 'Réapprovisionnement intelligent du stock', algorithme: 'Politique à seuil', responsable: 'Jorys Kancel', ecran: () => import('./f09-reapprovisionnement.js') },
   { id: 'F10', nom: 'Priorisation des objets à remettre en état', algorithme: 'Sac à dos 0/1 (programmation dynamique)', responsable: 'Salekha', ecran: () => import('./f10-remiseenetat.js') },

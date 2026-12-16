@@ -1,9 +1,9 @@
 ---
 title: "Revive"
-subtitle: "Dossier de projet — M1 MIAGE Apprentissage — v0.2.0 (à jour du 14/12/2026)"
+subtitle: "Dossier de projet — M1 MIAGE Apprentissage — v0.2.1 (à jour du 15/12/2026)"
 author:
   - Jorys KANCEL, SALEKHA FALL, SARAH METREF, CAMILIA SABA, MOHAMED GUEYE
-date: 14 décembre 2026
+date: 15 décembre 2026
 ---
 
 <!--
@@ -245,9 +245,134 @@ Pourquoi O(n³) par passe : il y a O(n²) retournements à essayer, et chacun es
 | Rédaction | 90 % | 70 % | La fiche et cette section ont été rédigées par l'IA à partir de mes décisions et de mes formulations. |
 | Débogage | 75 % | 70 % | L'IA a diagnostiqué les erreurs de mon code ; je les ai corrigées et j'ai relancé les tests. |
 
-## F07 — Affectation des collectes aux équipes — *responsable à indiquer*
+## F07 — Affectation des collectes aux équipes — Sarah METREF
 
-*À compléter.*
+::: enbref
+F07 décide, pour un jour donné, **quelle équipe fait chaque collecte**. Elle respecte les compétences demandées (meubles lourds, électroménager, objets fragiles) et le nombre de collectes que chaque équipe peut faire dans la journée, au moindre coût. Elle utilise un **flot de coût minimum**, un algorithme de graphe capable de **revenir sur un choix déjà fait**. Sur notre journée de démonstration, elle affecte **les 14 collectes**, alors qu'une méthode simple en laisse **une sans équipe**.
+:::
+
+**Le besoin.** Certaines collectes demandent un savoir-faire. Une armoire se porte à trois, un lave-linge se débranche et se sangle, un lot de vaisselle se manipule avec soin. Chaque équipe a ses compétences, un effectif, un dépôt de départ et un nombre maximal de collectes par jour. À la main, on donne chaque collecte à l'équipe compétente la moins chère. Mais une équipe polyvalente, remplie trop tôt par des collectes faciles, n'a plus de place pour celle qu'elle seule pouvait faire. F07 répond à une question simple : **à quelle équipe confier chaque collecte, pour en faire le plus possible, au moindre coût ?**
+
+**Ce que voit l'utilisateur.** Il choisit un jour (par exemple « mardi 15 décembre — 14 collectes ») et clique sur **Affecter**. Revive affiche :
+
+- le nombre de collectes affectées (14 sur 14) et le coût total ;
+- une **carte** où chaque collecte prend la couleur de son équipe, avec un trait depuis le dépôt de l'équipe ;
+- pour chaque équipe, une jauge de charge (« 5 / 5 collectes ») et ses compétences ;
+- le détail par collecte : l'équipe, la distance, le coût, ou la raison si elle reste sans équipe (« les équipes compétentes sont déjà au complet ») ;
+- un bouton **Comparer flot et glouton**, qui met les deux méthodes côte à côte.
+
+**Comment ça marche, en quatre étapes.**
+
+1. **On lit les données du jour** : les collectes à planifier et les compétences qu'elles demandent, les équipes disponibles, leurs compétences et le nombre de collectes qu'elles peuvent faire.
+2. **On calcule le coût de chaque couple (collecte, équipe).** Le coût compte l'aller-retour depuis le dépôt de l'équipe, à 0,60 € le kilomètre, et le temps de travail, à 18 € de l'heure par personne. La distance est la **vraie distance routière, calculée par F04**. Une petite équipe coûte moins cher en heures ; une équipe éloignée coûte plus cher en kilomètres.
+3. **On construit un réseau de flot** (schéma ci-dessous). Chaque collecte envoie une unité de flot, vers une équipe compétente ou vers une sortie de secours « sans équipe », très pénalisée. Chaque équipe ne laisse passer que son nombre de places.
+4. **On cherche le flot le moins cher.** On fait passer les collectes une par une, chaque fois par le chemin le moins cher du réseau. Ce chemin peut **emprunter un trajet à l'envers**, ce qui revient à reprendre une collecte à une équipe pour la donner à une autre. Grâce à la pénalité, le flot affecte d'abord le plus de collectes possible, puis choisit l'affectation la moins chère.
+
+### Ce qui se passe quand l'utilisateur clique sur « Affecter »
+
+![Le trajet d'une demande d'affectation, de l'écran aux données.](diagrammes/f07-parcours.svg){width=86%}
+
+::: lecture
+Les flèches pleines sont la demande qui part ; les flèches en pointillés sont la réponse qui revient. Le service lit les collectes et les équipes dans le socle (étape 3), puis leurs compétences et les capacités dans les tables de F07 (étape 4). Il demande ensuite à F04 la distance routière de chaque dépôt à chaque collecte (étape 5). Il calcule les coûts et confie le tout à l'algorithme (étapes 6 et 7). Rien n'est enregistré : on peut relancer le calcul autant de fois qu'on veut.
+:::
+
+**Un exemple à la main.** Deux collectes, deux équipes d'une seule place chacune :
+
+| | Équipe Nord (meubles lourds) | Équipe Est |
+|---|---|---|
+| C1 (rien de particulier) | 40 € | 50 € |
+| C2 (meubles lourds) | 60 € | — (pas la compétence) |
+
+![Le réseau de flot de l'exemple. En vert, le flot final : C1 chez Est, C2 chez Nord.](diagrammes/f07-reseau.svg){width=82%}
+
+- **La méthode simple (glouton)** donne C1 à Nord, parce que c'est moins cher (40 € contre 50 €). Il ne reste plus aucune équipe capable de porter des meubles lourds pour C2, qui reste sans équipe. **Résultat : 1 collecte, 40 €.**
+- **Le flot** fait d'abord passer C1 par Nord (40 €), comme le glouton. Pour faire passer C2, le chemin le moins cher est source → C2 → Nord → C1 → Est → puits. Le passage « Nord → C1 » se fait à l'envers : il reprend C1 à Nord (−40 €) et la donne à Est (+50 €). Ce chemin coûte 60 − 40 + 50 = 70 €. **Résultat : 2 collectes, 110 €.**
+
+La pénalité « sans équipe » (111 € ici) est plus grande que la somme des coûts les plus élevés de chaque collecte. Laisser une collecte de côté coûte donc toujours plus cher que de l'affecter.
+
+**Les résultats sur nos données.** La journée de démonstration est celle de F08 : le 15 décembre, avec 14 collectes et 3 équipes.
+
+- **Équipe Nord** (3 personnes, dépôt Nord) : meubles lourds et électroménager, 5 collectes par jour.
+- **Équipe Est** (2 personnes, dépôt Nord) : électroménager et objets fragiles, 4 collectes par jour.
+- **Équipe Sud** (3 personnes, dépôt Sud) : meubles lourds et objets fragiles, 5 collectes par jour.
+
+Dix collectes demandent une compétence.
+
+| Méthode | Collectes affectées | Sans équipe | Coût total | Calcul |
+|---|---|---|---|---|
+| Glouton | 13 / 14 | COL-F08-14 (électroménager, rue de Vaugirard) | 508,22 € | instantané |
+| **Flot de coût minimum** | **14 / 14** | **aucune** | **552,39 €** | **14 chemins, < 1 ms** |
+
+Le glouton donne COL-F08-06 (avenue Jean Jaurès, aucune exigence) à l'équipe Est, la moins chère, et COL-F08-09 à l'équipe Nord. Quand arrive la dernière collecte, de l'électroménager à l'autre bout de Paris, les deux équipes qui savent en faire sont pleines. Le flot reprend COL-F08-06 à l'équipe Est pour la donner à l'équipe Nord, et confie COL-F08-09 à l'équipe Sud. L'équipe Est a alors une place pour COL-F08-14. Le coût est plus élevé de 44 €, mais **une collecte de plus est faite** : un donateur n'est pas renvoyé à un autre jour.
+
+**La complexité.** On note n le nombre de collectes du jour (14) et m le nombre d'équipes (3).
+
+**En résumé : la réponse est instantanée.** Le réseau a n + m + 2 = 19 nœuds et 62 arcs (dont 31 couples collecte–équipe compatibles). Il faut au plus n = 14 chemins, chacun cherché en quelques centaines d'opérations. Le plus long, en réalité, est de demander à F04 les 28 distances routières (2 dépôts × 14 collectes) : quelques millisecondes chacune.
+
+Le détail, pour les lecteurs qui connaissent la notation O(…) :
+
+| Méthode | Ce qu'elle fait | Complexité |
+|---|---|---|
+| `AffectationEquipesService.affecter` | lit les données, calcule les n × m coûts (distances par F04) | O(n × m) appels à F04 |
+| `AffectationParFlot.affecter` | construit le réseau : V = n + m + 2 nœuds, E ≤ n·m + 2n + m arcs | O(n × m) |
+| `ReseauDeFlot.flotDeCoutMinimum` | au plus n chemins, chacun par Bellman-Ford | O(n × V × E) |
+| `AffectationGloutonne.affecter` | pour chaque collecte, l'équipe la moins chère qui a de la place | O(n × m) |
+
+Pourquoi Bellman-Ford, et pas Dijkstra comme dans F04 ? Les trajets « à l'envers » ont un coût négatif (reprendre une collecte fait gagner son coût), et Dijkstra ne fonctionne qu'avec des coûts positifs. Pourquoi pas la **méthode hongroise** ? Elle affecte une collecte à une seule équipe d'une seule place : il faudrait dupliquer chaque équipe autant de fois que ses places, et elle ne sait pas laisser une collecte de côté.
+
+**Les cas particuliers.**
+
+- **Aucune équipe n'a la compétence** : la collecte reste sans équipe, avec la raison (« aucune équipe disponible n'a les compétences demandées : électroménager »).
+- **Les équipes compétentes sont pleines** : la collecte reste sans équipe, avec le nom de ces équipes.
+- **Une équipe indisponible** ce jour-là n'est pas proposée.
+- **Une équipe sans capacité enregistrée** peut faire 5 collectes par jour (valeur par défaut).
+- **F04 ne peut pas calculer une distance** (réseau routier non importé, lieu hors zone) : la distance est estimée à vol d'oiseau + 30 %, et l'écran le signale.
+- **Jour mal écrit ou méthode inconnue** : message d'erreur clair.
+
+**Les données utilisées.** Les collectes, les équipes et les dépôts viennent du socle. La journée du 15 décembre est celle préparée pour F08. Les compétences et les capacités sont stockées dans quatre petites tables propres à F07. Les distances viennent du réseau routier OpenStreetMap de F04.
+
+**Les tests.** 25 tests automatiques vérifient F07. Exemples :
+
+- l'exemple à la main donne bien 2 collectes et 110 € avec le flot, contre 1 seule avec le glouton ;
+- sur **300 problèmes tirés au hasard**, le flot trouve toujours le même résultat qu'une recherche exhaustive, qui essaie toutes les affectations possibles ;
+- les compétences et les places des équipes sont toujours respectées ;
+- le flot n'affecte jamais moins de collectes que le glouton ;
+- sur la journée de démonstration, l'API renvoie bien 14 collectes sur 14 avec le flot et 13 avec le glouton.
+
+Pour vérifier que les tests détectent vraiment les erreurs, on a volontairement empêché le flot d'emprunter les trajets à l'envers : 4 tests ont aussitôt échoué.
+
+**Les limites.**
+
+- L'affectation est recalculée à chaque fois : elle n'est ni enregistrée ni validée (prévu pour la v1.0.0).
+- Les horaires ne sont pas vérifiés : c'est le rôle de F08. Ici, la capacité d'une équipe est un simple nombre de collectes par jour.
+- Chaque collecte est comptée comme un aller-retour depuis le dépôt. L'enchaînement des collectes d'une même équipe relève de F06.
+- Les tarifs (0,60 €/km, 18 €/h par personne) sont fixés dans le code.
+
+**Ce qu'on a fait pour cette version.**
+
+| Étape | Ce qui a été fait | État |
+|---|---|---|
+| 1. Idée | fiche complète : besoin, réseau de flot, exemple à la main, complexité, cas particuliers | faite |
+| 2. Serveur | tables des compétences et capacités (migration V107), flot de coût minimum, glouton, coûts avec les distances de F04 | fait, compile |
+| 3. Tests | 25 tests automatiques, dont la comparaison avec une recherche exhaustive | tous réussis |
+| 4. API | `GET /api/v1/affectations-equipes`, comparaison, liste des jours | fonctionne |
+| 5. Écran | choix du jour et de la méthode ; carte colorée par équipe ; charge des équipes ; comparaison | scénario joué de bout en bout |
+| Livraison | branche `feature/f07-affectationequipes` poussée sur GitHub, intégrée dans la version v0.2.1 | en cours |
+
+**Part de l'IA.** F07 a été produite avec une IA (Claude) le jour du rendu. Plusieurs compétences dépassent le plafond de l'équipe ; elles sont déclarées telles quelles, comme dans la fiche.
+
+| Compétence | Part IA | Plafond | Commentaire |
+|--------------|---------|---------|----------------------------------------------------|
+| Idéation | 50 % | 30 % | Le sujet (flot de coût minimum, compétences, capacités) vient de la proposition de l'équipe. Brancher les coûts sur ma F04 et reprendre la journée de F08 sont des choix faits avec l'IA. |
+| Conception | 85 % | 30 % | Architecture proposée par l'IA sur le modèle de F04, F06 et F08. |
+| Spécification | 90 % | 40 % | Critères d'acceptation rédigés par l'IA, relus par moi. |
+| Algorithmique | 95 % | 30 % | Réseau de flot et plus courts chemins successifs écrits par l'IA ; je sais dérouler l'exemple à la main. |
+| Validation | 60 % | 20 % | Build complet et écran essayé sur ma machine. |
+| Code | 100 % | 70 % | Écrit par l'IA. |
+| Tests | 100 % | 60 % | Écrits par l'IA. |
+| CI/CD | 0 % | 80 % | Pas de changement. |
+| Rédaction | 95 % | 70 % | Fiche et dossier rédigés par l'IA, relus par moi. |
+| Débogage | 85 % | 70 % | Corrections faites par l'IA pendant l'intégration. |
 
 ## F08 — Planification des collectes avec créneaux horaires — Mohamed GUEYE
 

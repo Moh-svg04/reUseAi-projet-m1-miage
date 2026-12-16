@@ -57,7 +57,7 @@ Chaque feature repose sur un algorithme identifié et touche les quatre couches 
 | F04 | Plus court itinéraire entre deux lieux | Dijkstra / A* | Sarah METREF | v0.1.0 | livrée |
 | F05 | Répartition des objets dans les véhicules | First Fit Decreasing | | | à faire |
 | F06 | Optimisation d'une tournée multi-étapes | Heuristique + 2-opt | Camilia SABA | v0.2.0 | livrée ([fiche](doc/features/v0.2.0-F06-optimisationtournee.md)) |
-| F07 | Affectation des collectes aux équipes | Flot de coût minimum | | | à faire |
+| F07 | Affectation des collectes aux équipes | Flot de coût minimum | Sarah METREF | v0.2.0 | livrée |
 | F08 | Planification avec créneaux horaires | Programmation par contraintes | | | à faire |
 | F09 | Réapprovisionnement intelligent du stock | Politique à seuil | | | à faire |
 | F10 | Priorisation des objets à remettre en état | Sac à dos 0/1 (PD) | | | à faire |

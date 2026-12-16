@@ -1,0 +1,23 @@
+// F07 : ce qui se passe quand l'utilisateur clique sur « Affecter ». Régénérer : dot -Tsvg f07-parcours.dot -o f07-parcours.svg
+digraph parcours {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.6, ranksep=0.45, bgcolor="white", pad=0.2];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=14, color="#7b857e", penwidth=1.2, margin="0.18,0.1"];
+  edge  [fontname="Helvetica", fontsize=13, color="#5a6b60", fontcolor="#286e4b", arrowsize=0.8];
+  ecran   [label="Écran F07\n(carte colorée par équipe)", fillcolor="#eef3fa"];
+  api     [label="API\nAffectationEquipesController", fillcolor="#eef3fa"];
+  service [label="Service\nAffectationEquipesService", fillcolor="#e9f4ec"];
+  socle   [label="Socle commun\n(collectes du jour, équipes, dépôts)", fillcolor="#fff1e5"];
+  bd      [label="Tables F07\ncompétences, capacités", shape=cylinder, fillcolor="#fff1e5"];
+  f04     [label="F04\ndistances routières", fillcolor="#fff1e5"];
+  algo    [label="Algorithme\nflot de coût minimum", fillcolor="#286e4b", fontcolor="white", color="#286e4b"];
+  ecran   -> api     [label="1. « affecter le 15/12 »"];
+  api     -> service [label="2. affecter(jour)"];
+  service -> socle   [label="3. collectes, équipes"];
+  service -> bd      [label="4. compétences, capacités"];
+  service -> f04     [label="5. km dépôt → collecte"];
+  service -> algo    [label=" 6. coûts / 7. affectation ", dir=both, arrowtail=vee];
+  service -> api     [label="8. résultat", style=dashed];
+  api     -> ecran   [label="9. JSON → carte", style=dashed];
+  { rank=same; service; algo; }
+  { rank=same; socle; bd; f04; }
+}
